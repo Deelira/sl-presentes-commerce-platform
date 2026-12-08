@@ -1,4 +1,9 @@
-"""Inicializa banco SQLite com dados de exemplo e credenciais explícitas."""
+"""Inicializa o banco com tabelas e credenciais.
+
+Os dados de exemplo (categorias, fornecedores e produtos demo) só são
+criados com INIT_DEMO_ENABLED=true. O padrão é catálogo zerado: os
+produtos reais são cadastrados depois, pelo painel admin.
+"""
 
 import os
 from pathlib import Path
@@ -67,6 +72,10 @@ with app.app_context():
 
     admin_email, admin_password, demo_email, demo_password = _get_init_credentials()
 
+    # Dados de exemplo (categorias, fornecedores e produtos demo) só são
+    # criados com flag explícita. O padrão é catálogo zerado.
+    demo_catalog_enabled = os.getenv("INIT_DEMO_ENABLED", "false").lower() == "true"
+
     # Verificar se admin já existe
     admin = User.query.filter_by(email=admin_email).first()
     if not admin:
@@ -88,149 +97,156 @@ with app.app_context():
         else:
             print(f"ℹ️  Cliente demo já existe: {demo_email}")
 
-    # Verificar se categorias já existem
-    if Category.query.count() == 0:
-        cats_data = ["Eletrônicos", "Acessórios", "Casa & Smart", "Áudio", "Gamer"]
-        cats = []
-        for n in cats_data:
-            c = Category(name=n, slug=slugify(n))
-            db.session.add(c)
-            cats.append(c)
-        print(f"✅ {len(cats_data)} categorias criadas")
-    else:
-        print(f"ℹ️  Categorias já existem ({Category.query.count()} encontradas)")
-        cats = Category.query.all()
+    # Dados de exemplo: só com INIT_DEMO_ENABLED=true
+    cats = []
+    sups = []
+    if demo_catalog_enabled:
+        # Verificar se categorias já existem
+        if Category.query.count() == 0:
+            cats_data = ["Eletrônicos", "Acessórios", "Casa & Smart", "Áudio", "Gamer"]
+            cats = []
+            for n in cats_data:
+                c = Category(name=n, slug=slugify(n))
+                db.session.add(c)
+                cats.append(c)
+            print(f"✅ {len(cats_data)} categorias criadas")
+        else:
+            print(f"ℹ️  Categorias já existem ({Category.query.count()} encontradas)")
+            cats = Category.query.all()
 
-    # Verificar se fornecedores já existem
-    if Supplier.query.count() == 0:
-        sups_data = [
-            ("Tech Brasil Distribuidora", "(11) 4002-8922", "vendas@techbr.com", 5),
-            ("MegaImport SP", "(11) 3333-4444", "comercial@megaimport.com", 7),
-        ]
-        sups = []
-        for n, ph, em, days in sups_data:
-            s = Supplier(name=n, phone=ph, email=em, avg_shipping_days=days)
-            db.session.add(s)
-            sups.append(s)
-        print(f"✅ {len(sups_data)} fornecedores criados")
-    else:
-        print(f"ℹ️  Fornecedores já existem ({Supplier.query.count()} encontrados)")
-        sups = Supplier.query.all()
+        # Verificar se fornecedores já existem
+        if Supplier.query.count() == 0:
+            sups_data = [
+                ("Tech Brasil Distribuidora", "(11) 4002-8922", "vendas@techbr.com", 5),
+                ("MegaImport SP", "(11) 3333-4444", "comercial@megaimport.com", 7),
+            ]
+            sups = []
+            for n, ph, em, days in sups_data:
+                s = Supplier(name=n, phone=ph, email=em, avg_shipping_days=days)
+                db.session.add(s)
+                sups.append(s)
+            print(f"✅ {len(sups_data)} fornecedores criados")
+        else:
+            print(f"ℹ️  Fornecedores já existem ({Supplier.query.count()} encontrados)")
+            sups = Supplier.query.all()
 
-    db.session.flush()
+        db.session.flush()
 
-    # Verificar se produtos já existem
-    if Product.query.count() == 0:
-        # Mapear categorias por nome
-        cat_map = {c.name: c for c in cats}
-        sup_map = {s.name: s for s in sups}
+        # Verificar se produtos já existem
+        if Product.query.count() == 0:
+            # Mapear categorias por nome
+            cat_map = {c.name: c for c in cats}
+            sup_map = {s.name: s for s in sups}
         
-        products = [
-            (
-                "FONE-001",
-                "Fone Bluetooth NeonPro X5",
-                "Fone sem fio com cancelamento de ruído ativo, 30h de bateria e som Hi-Fi.",
-                299.90,
-                149.00,
-                "Áudio",
-                "Tech Brasil Distribuidora",
-                True,
-            ),
-            (
-                "MOUSE-002",
-                "Mouse Gamer RGB UltraLight",
-                "Mouse leve com 16000 DPI, sensor óptico de alta precisão e iluminação RGB.",
-                189.00,
-                79.00,
-                "Gamer",
-                "Tech Brasil Distribuidora",
-                True,
-            ),
-            (
-                "WATCH-003",
-                "Smartwatch FitNeon S2",
-                "Monitor cardíaco, GPS integrado, mais de 60 modos esportivos e bateria de 14 dias.",
-                449.00,
-                220.00,
-                "Eletrônicos",
-                "MegaImport SP",
-                True,
-            ),
-            (
-                "CHARGE-004",
-                "Carregador Wireless 25W",
-                "Carregamento por indução rápido para smartphones compatíveis.",
-                129.90,
-                49.00,
-                "Acessórios",
-                "Tech Brasil Distribuidora",
-                False,
-            ),
-            (
-                "CAM-005",
-                "Câmera de Segurança Wi-Fi 2K",
-                "Visão noturna, áudio bidirecional, detecção de movimento e acesso pelo app.",
-                219.00,
-                110.00,
-                "Casa & Smart",
-                "MegaImport SP",
-                True,
-            ),
-            (
-                "LAMP-006",
-                "Lâmpada Smart RGB Wi-Fi",
-                "16 milhões de cores, controle por app e assistentes de voz.",
-                79.90,
-                25.00,
-                "Casa & Smart",
-                "MegaImport SP",
-                False,
-            ),
-            (
-                "KB-007",
-                "Teclado Mecânico RGB 60%",
-                "Switches mecânicos hot-swap, layout compacto e iluminação por tecla.",
-                389.00,
-                199.00,
-                "Gamer",
-                "Tech Brasil Distribuidora",
-                True,
-            ),
-            (
-                "HUB-008",
-                "Hub USB-C 7 em 1",
-                "HDMI 4K, USB 3.0, leitor SD/microSD e PD 100W.",
-                199.00,
-                89.00,
-                "Acessórios",
-                "MegaImport SP",
-                False,
-            ),
-        ]
+            products = [
+                (
+                    "FONE-001",
+                    "Fone Bluetooth NeonPro X5",
+                    "Fone sem fio com cancelamento de ruído ativo, 30h de bateria e som Hi-Fi.",
+                    299.90,
+                    149.00,
+                    "Áudio",
+                    "Tech Brasil Distribuidora",
+                    True,
+                ),
+                (
+                    "MOUSE-002",
+                    "Mouse Gamer RGB UltraLight",
+                    "Mouse leve com 16000 DPI, sensor óptico de alta precisão e iluminação RGB.",
+                    189.00,
+                    79.00,
+                    "Gamer",
+                    "Tech Brasil Distribuidora",
+                    True,
+                ),
+                (
+                    "WATCH-003",
+                    "Smartwatch FitNeon S2",
+                    "Monitor cardíaco, GPS integrado, mais de 60 modos esportivos e bateria de 14 dias.",
+                    449.00,
+                    220.00,
+                    "Eletrônicos",
+                    "MegaImport SP",
+                    True,
+                ),
+                (
+                    "CHARGE-004",
+                    "Carregador Wireless 25W",
+                    "Carregamento por indução rápido para smartphones compatíveis.",
+                    129.90,
+                    49.00,
+                    "Acessórios",
+                    "Tech Brasil Distribuidora",
+                    False,
+                ),
+                (
+                    "CAM-005",
+                    "Câmera de Segurança Wi-Fi 2K",
+                    "Visão noturna, áudio bidirecional, detecção de movimento e acesso pelo app.",
+                    219.00,
+                    110.00,
+                    "Casa & Smart",
+                    "MegaImport SP",
+                    True,
+                ),
+                (
+                    "LAMP-006",
+                    "Lâmpada Smart RGB Wi-Fi",
+                    "16 milhões de cores, controle por app e assistentes de voz.",
+                    79.90,
+                    25.00,
+                    "Casa & Smart",
+                    "MegaImport SP",
+                    False,
+                ),
+                (
+                    "KB-007",
+                    "Teclado Mecânico RGB 60%",
+                    "Switches mecânicos hot-swap, layout compacto e iluminação por tecla.",
+                    389.00,
+                    199.00,
+                    "Gamer",
+                    "Tech Brasil Distribuidora",
+                    True,
+                ),
+                (
+                    "HUB-008",
+                    "Hub USB-C 7 em 1",
+                    "HDMI 4K, USB 3.0, leitor SD/microSD e PD 100W.",
+                    199.00,
+                    89.00,
+                    "Acessórios",
+                    "MegaImport SP",
+                    False,
+                ),
+            ]
         
-        for sku, name, desc, price, cost, cat_name, sup_name, feat in products:
-            cat = cat_map.get(cat_name)
-            sup = sup_map.get(sup_name)
-            if cat and sup:
-                db.session.add(
-                    Product(
-                        sku=sku,
-                        name=name,
-                        slug=slugify(name),
-                        description=desc,
-                        price=price,
-                        supplier_price=cost,
-                        category_id=cat.id,
-                        supplier_id=sup.id,
-                        is_active=True,
-                        is_featured=feat,
-                        image_url=f"https://picsum.photos/seed/{sku}/600/600",
-                        stock=100,  # Adicionando estoque padrão
+            for sku, name, desc, price, cost, cat_name, sup_name, feat in products:
+                cat = cat_map.get(cat_name)
+                sup = sup_map.get(sup_name)
+                if cat and sup:
+                    db.session.add(
+                        Product(
+                            sku=sku,
+                            name=name,
+                            slug=slugify(name),
+                            description=desc,
+                            price=price,
+                            supplier_price=cost,
+                            category_id=cat.id,
+                            supplier_id=sup.id,
+                            is_active=True,
+                            is_featured=feat,
+                            image_url=f"https://picsum.photos/seed/{sku}/600/600",
+                            stock=100,  # Adicionando estoque padrão
+                        )
                     )
-                )
-        print(f"✅ {len(products)} produtos criados")
+            print(f"✅ {len(products)} produtos criados")
+        else:
+            print(f"ℹ️  Produtos já existem ({Product.query.count()} encontrados)")
+
     else:
-        print(f"ℹ️  Produtos já existem ({Product.query.count()} encontrados)")
+        print("ℹ️  Dados de exemplo desativados (INIT_DEMO_ENABLED não está true). Catálogo começa zerado.")
 
     # Commit final
     db.session.commit()

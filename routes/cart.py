@@ -35,13 +35,17 @@ def view():
 def add(product_id):
     qty = int(request.form.get("qty", 1))
 
-    # VALIDAÇÃO DE ESTOQUE
+    if qty <= 0:
+        flash("Quantidade inválida.", "danger")
+        return redirect(request.referrer or url_for("shop.home"))
+
     product = db.session.get(Product, product_id)
     if not product:
         flash("Produto não encontrado.", "danger")
         return redirect(request.referrer or url_for("shop.home"))
 
-    # Verifica se produto está esgotado
+    # O estoque exibido já é o disponível: só entra no carrinho o que
+    # ainda não foi reservado por ninguém.
     if product.stock <= 0:
         flash(
             f"'{product.name}' está ESGOTADO e não pode ser adicionado ao carrinho.",
@@ -49,7 +53,7 @@ def add(product_id):
         )
         return redirect(request.referrer or url_for("shop.products"))
 
-    # Verifica se quantidade solicitada é maior que o estoque
+    # Verifica se a quantidade adicional cabe no estoque restante
     if qty > product.stock:
         flash(
             f"⚠️ Você tentou adicionar {qty}x '{product.name}', mas só temos {product.stock} unidade(s) em estoque.",
@@ -59,32 +63,27 @@ def add(product_id):
             request.referrer or url_for("shop.product_detail", slug=product.slug)
         )
 
-    # Verifica quantidade atual no carrinho
-    current_qty = cart_service.get_quantity(product_id)
-    new_total_qty = current_qty + qty
-
-    if new_total_qty > product.stock:
-        available = product.stock - current_qty
-        if available <= 0:
-            flash(
-                f"⚠️ Você já tem {current_qty}x '{product.name}' no carrinho. Estoque esgotado!",
-                "warning",
-            )
-        else:
-            flash(
-                f"⚠️ Você já tem {current_qty}x '{product.name}' no carrinho. Só é possível adicionar mais {available} unidade(s).",
-                "warning",
-            )
+    # Reserva as unidades no estoque antes de colocar no carrinho
+    product.stock -= qty
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        flash("Não foi possível reservar o estoque. Tente novamente.", "danger")
         return redirect(
             request.referrer or url_for("shop.product_detail", slug=product.slug)
         )
 
     cart_service.add(product_id, qty)
+    # Máximo que o cliente pode ter = restante + o total já reservado no carrinho
+    cart_service.update_stock_info(
+        product_id, product.stock + cart_service.get_quantity(product_id)
+    )
 
     # Mensagem informativa
-    if new_total_qty == product.stock:
+    if product.stock == 0:
         flash(
-            f"✅ {qty}x '{product.name}' adicionado! Agora você tem {new_total_qty}/{product.stock} unidades (estoque completo).",
+            f"✅ {qty}x '{product.name}' adicionado! Você garantiu a(s) última(s) unidade(s).",
             "success",
         )
     else:
@@ -97,23 +96,51 @@ def add(product_id):
 def update(product_id):
     qty = int(request.form.get("qty", 1))
 
-    # VALIDAÇÃO DE ESTOQUE PARA ATUALIZAÇÃO
     product = db.session.get(Product, product_id)
     if not product:
         flash("Produto não encontrado.", "danger")
         return redirect(url_for("cart.view"))
 
-    if qty > product.stock:
-        flash(
-            f"⚠️ Quantidade máxima disponível para '{product.name}' é {product.stock} unidade(s).",
-            "warning",
-        )
+    current_qty = cart_service.get_quantity(product_id)
+    if current_qty == 0:
+        flash("Produto não está no carrinho.", "warning")
         return redirect(url_for("cart.view"))
 
     if qty <= 0:
+        # Remove do carrinho e devolve a reserva ao estoque
+        product.stock += current_qty
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            flash("Não foi possível atualizar a reserva. Tente novamente.", "danger")
+            return redirect(url_for("cart.view"))
         cart_service.remove(product_id)
         flash(f"'{product.name}' removido do carrinho.", "info")
         return redirect(url_for("cart.view"))
+
+    # Ajusta a reserva pela diferença entre a quantidade nova e a atual
+    delta = qty - current_qty
+    if delta > 0:
+        if delta > product.stock:
+            flash(
+                f"⚠️ Só é possível adicionar mais {product.stock} unidade(s) de '{product.name}'.",
+                "warning",
+            )
+            return redirect(url_for("cart.view"))
+        product.stock -= delta
+    elif delta < 0:
+        product.stock += -delta
+
+    if delta != 0:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            flash("Não foi possível atualizar a reserva. Tente novamente.", "danger")
+            return redirect(url_for("cart.view"))
+        # Máximo que o cliente pode ter = restante + o total reservado
+        cart_service.update_stock_info(product_id, product.stock + qty)
 
     cart_service.update(product_id, qty)
     flash("✅ Carrinho atualizado!", "success")
@@ -123,6 +150,16 @@ def update(product_id):
 @cart_bp.route("/remove/<int:product_id>", methods=["POST"])
 def remove(product_id):
     product = db.session.get(Product, product_id)
+    qty = cart_service.get_quantity(product_id)
+    if product and qty > 0:
+        # Devolve a reserva ao estoque
+        product.stock += qty
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            flash("Não foi possível devolver a reserva. Tente novamente.", "danger")
+            return redirect(url_for("cart.view"))
     cart_service.remove(product_id)
     if product:
         flash(f"'{product.name}' removido do carrinho.", "info")
@@ -131,7 +168,17 @@ def remove(product_id):
 
 @cart_bp.route("/clear", methods=["POST"])
 def clear():
-    """Limpa todo o carrinho"""
+    """Limpa todo o carrinho e devolve as reservas ao estoque"""
+    for item in cart_service.items():
+        product = db.session.get(Product, item["id"])
+        if product:
+            product.stock += item["qty"]
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        flash("Não foi possível esvaziar o carrinho. Tente novamente.", "danger")
+        return redirect(url_for("cart.view"))
     cart_service.clear()
     flash("Carrinho esvaziado com sucesso.", "info")
     return redirect(url_for("cart.view"))
@@ -158,20 +205,16 @@ def check_stock():
                     "issue": "Produto não encontrado no sistema",
                 }
             )
-        elif product.stock <= 0:
+            continue
+
+        # O estoque já vem descontado da reserva deste carrinho: o
+        # disponível para o cliente é o restante + o que ele já reservou.
+        available = product.stock + item.get("qty", 0)
+        if item.get("qty", 0) > available:
             stock_issues.append(
                 {
                     "name": product.name,
-                    "available": 0,
-                    "requested": item.get("qty", 0),
-                    "issue": "Produto esgotado",
-                }
-            )
-        elif product.stock < item.get("qty", 0):
-            stock_issues.append(
-                {
-                    "name": product.name,
-                    "available": product.stock,
+                    "available": available,
                     "requested": item.get("qty", 0),
                     "issue": "Estoque insuficiente",
                 }
@@ -216,11 +259,13 @@ def whatsapp():
             stock_issues.append(
                 f"'{item.get('name', 'Produto desconhecido')}' não foi encontrado."
             )
-        elif product.stock <= 0:
-            stock_issues.append(f"'{product.name}' está esgotado.")
-        elif product.stock < item.get("qty", 0):
+            continue
+        # O estoque já vem descontado da reserva deste carrinho: o
+        # disponível para o cliente é o restante + o que ele já reservou.
+        available = product.stock + item.get("qty", 0)
+        if item.get("qty", 0) > available:
             stock_issues.append(
-                f"'{product.name}' só tem {product.stock} unidade(s) em estoque."
+                f"'{product.name}' só tem {available} unidade(s) em estoque."
             )
 
     if stock_issues:
@@ -228,6 +273,9 @@ def whatsapp():
             flash(f"⚠️ {issue}", "warning")
         return redirect(url_for("cart.view"))
 
+    # O estoque permanece descontado: as unidades já foram reservadas ao
+    # entrar no carrinho, e o pedido foi feito. O carrinho é mantido para
+    # o cliente poder reenviar o pedido, se precisar.
     total = cart_service.total()
 
     lines = ["Olá! Quero fazer um pedido na SL Presents:", ""]

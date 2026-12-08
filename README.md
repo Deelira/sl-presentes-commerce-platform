@@ -67,7 +67,8 @@ INIT_ADMIN_EMAIL=admin@exemplo.com
 INIT_ADMIN_PASSWORD=admin123  
 
 ### 5. Inicialize o banco de dados
-# Cria tabelas e usuários padrão
+# Cria tabelas e usuários padrão. O catálogo começa zerado: os produtos
+# reais são cadastrados depois, pelo painel admin.
 python init_db.py  
 
 ### 6. Execute o sistema
@@ -79,8 +80,8 @@ Admin	admin@exemplo.com	admin123
 Cliente	cliente@exemplo.com	cliente123  
 
 
-# Recriar banco com dados de exemplo
-python init_db.py  
+# Recriar banco com dados de exemplo (só com a flag explícita)
+INIT_DEMO_ENABLED=true python init_db.py  
 
 # Criar migrações do banco
 flask db init  
