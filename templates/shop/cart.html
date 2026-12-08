@@ -83,10 +83,13 @@
       <a href="{{ url_for('shop.products') }}" class="btn btn-outline-secondary">
         ← Continuar comprando
       </a>
-      <a href="{{ url_for('checkout.index') }}" class="btn btn-neon">
-        Finalizar compra →
+      <a href="{{ url_for('cart.whatsapp') }}" class="btn btn-neon">
+        💬 Enviar pedido no WhatsApp →
       </a>
     </div>
+    <p class="text-muted small text-center mt-3">
+      Você será redirecionado para o WhatsApp para confirmar o pedido com a loja. O pagamento é combinado por lá.
+    </p>
 
     {% else %}
     <div class="card-neo p-4 p-sm-5 text-center">

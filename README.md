@@ -1,6 +1,6 @@
-# SL Presentes — Sistema de E-commerce Completo
+# SL Presentes — Vitrine com pedido via WhatsApp
 
-Sistema completo em **Flask + SQLAlchemy + PostgreSQL/SQLite**, com loja virtual, painel administrativo, checkout PIX e cartão, gestão de pedidos, produtos, categorias, fornecedores e usuários.
+Vitrine em **Flask + SQLAlchemy + PostgreSQL/SQLite**, com catálogo de produtos, painel administrativo e pedido pelo WhatsApp. Sem pagamento online: o cliente monta o pedido no carrinho e envia para o WhatsApp da loja, onde o atendimento e o pagamento são combinados.
 
 ## Funcionalidades
 
@@ -8,8 +8,8 @@ Sistema completo em **Flask + SQLAlchemy + PostgreSQL/SQLite**, com loja virtual
 - Catálogo de produtos com categorias
 - Busca por produtos (com autocomplete)
 - Carrinho de compras (gratuito, sem login)
-- Checkout com cálculo de frete (opcional)
-- Pagamentos via PIX (manual) e Mercado Pago
+- Pedido via WhatsApp: o carrinho monta a mensagem com itens e total e abre a conversa com a loja
+- Produto sem estoque aparece como indisponível
 - Histórico de pedidos do cliente
 
 ### 👑 Painel Administrativo
@@ -37,7 +37,7 @@ Sistema completo em **Flask + SQLAlchemy + PostgreSQL/SQLite**, com loja virtual
 - **Autenticação**: Flask-Login
 - **Formulários**: Flask-WTF
 - **Frontend**: Jinja2, Bootstrap 5, CSS/JS personalizado
-- **Integrações**: Mercado Pago API, OpenAI (descrições automáticas)
+- **Integrações**: OpenAI (descrições automáticas)
 - **Servidor**: Gunicorn + Nginx (produção)
 
 ## Instalação Local

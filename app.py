@@ -5,7 +5,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from extensions import csrf 
+from extensions import csrf
 from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_mail import Mail
@@ -98,14 +98,12 @@ def create_app(config_class=Config):
     from routes.shop import shop_bp
     from routes.auth import auth_bp
     from routes.cart import cart_bp
-    from routes.checkout import checkout_bp
     from routes.account import account_bp
     from routes.admin import admin_bp
 
     app.register_blueprint(shop_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(cart_bp, url_prefix="/cart")
-    app.register_blueprint(checkout_bp, url_prefix="/checkout")
     app.register_blueprint(account_bp, url_prefix="/account")
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
@@ -126,6 +124,7 @@ def create_app(config_class=Config):
             "STORE_NAME": app.config["STORE_NAME"],
             "STORE_TAGLINE": app.config["STORE_TAGLINE"],
             "CURRENCY": app.config["CURRENCY"],
+            "WHATSAPP_NUMBER": app.config["STORE_WHATSAPP_NUMBER"],
             "nav_categories": categories,
             "cart_count": cart_count,
         }

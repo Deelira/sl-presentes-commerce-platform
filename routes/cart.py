@@ -1,9 +1,23 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
+from urllib.parse import quote
+
+from flask import Blueprint, current_app, render_template, redirect, url_for, request, flash, jsonify
 from services import cart as cart_service
 from models import db
 from models.product import Product
 
 cart_bp = Blueprint("cart", __name__)
+
+
+def _brl(value):
+    """Formata valor para moeda brasileira (R$ 1.234,56)."""
+    try:
+        return (
+            f"R$ {float(value):,.2f}".replace(",", "X")
+            .replace(".", ",")
+            .replace("X", ".")
+        )
+    except (ValueError, TypeError):
+        return "R$ 0,00"
 
 
 @cart_bp.route("/")
@@ -182,3 +196,51 @@ def summary():
             "item_count": len(cart_service.items()),
         }
     )
+
+
+@cart_bp.route("/whatsapp", methods=["GET"])
+def whatsapp():
+    """Monta o pedido e redireciona para o WhatsApp da loja. Não exige login."""
+    # Sincroniza com o banco e verifica o estoque antes de montar a mensagem
+    cart_service.sync_with_database()
+
+    items = cart_service.items()
+    if not items:
+        flash("Seu carrinho está vazio.", "warning")
+        return redirect(url_for("cart.view"))
+
+    stock_issues = []
+    for item in items:
+        product = db.session.get(Product, item["id"])
+        if not product:
+            stock_issues.append(
+                f"'{item.get('name', 'Produto desconhecido')}' não foi encontrado."
+            )
+        elif product.stock <= 0:
+            stock_issues.append(f"'{product.name}' está esgotado.")
+        elif product.stock < item.get("qty", 0):
+            stock_issues.append(
+                f"'{product.name}' só tem {product.stock} unidade(s) em estoque."
+            )
+
+    if stock_issues:
+        for issue in stock_issues:
+            flash(f"⚠️ {issue}", "warning")
+        return redirect(url_for("cart.view"))
+
+    total = cart_service.total()
+
+    lines = ["Olá! Quero fazer um pedido na SL Presents:", ""]
+    for item in items:
+        subtotal = item["price"] * item["qty"]
+        lines.append(
+            f"• {item['qty']}x {item['name']} — {_brl(item['price'])} cada "
+            f"(subtotal {_brl(subtotal)})"
+        )
+    lines.append("")
+    lines.append(f"Total: {_brl(total)}")
+
+    message = "\n".join(lines)
+    number = current_app.config.get("STORE_WHATSAPP_NUMBER", "")
+    url = f"https://wa.me/{number}?text={quote(message)}"
+    return redirect(url)

@@ -48,15 +48,3 @@ class OrderUpdateForm(FlaskForm):
     ])
     tracking_code = StringField("Código de rastreio")
     payment_note = TextAreaField("Observações de pagamento")
-
-
-class CheckoutForm(FlaskForm):
-    customer_name = StringField("Nome completo", validators=[DataRequired(), Length(max=120)])
-    cpf = StringField("CPF", validators=[DataRequired(), Length(min=11, max=14)])
-    phone = StringField("Telefone", validators=[DataRequired(), Length(max=30)])
-    cep = StringField("CEP", validators=[DataRequired(), Length(min=8, max=9)])
-    address = StringField("Endereço", validators=[DataRequired(), Length(max=255)])
-    complement = StringField("Complemento", validators=[Optional(), Length(max=100)])
-    number = StringField("Número", validators=[DataRequired(), Length(max=10)])
-    city = StringField("Cidade", validators=[DataRequired(), Length(max=120)])
-    state = StringField("Estado", validators=[DataRequired(), Length(min=2, max=2)])

@@ -58,14 +58,10 @@ class Config:
     SESSION_COOKIE_SECURE = APP_ENV == "production"
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SECURE = APP_ENV == "production"
-    PIX_WEBHOOK_SECRET = get_env("PIX_WEBHOOK_SECRET")
-    
-    # 🔥 Configurações Mercado Pago
-    MP_ACCESS_TOKEN = get_env("MP_ACCESS_TOKEN")
-    MP_PUBLIC_KEY = get_env("MP_PUBLIC_KEY")
-    MP_USER_ID = get_env("MP_USER_ID")
-    MERCADO_PAGO_NOTIFICATION_URL = get_env("MERCADO_PAGO_NOTIFICATION_URL")
-    
+
+    # WhatsApp da loja (pedidos da vitrine). Sobrescreva com WHATSAPP_NUMBER.
+    STORE_WHATSAPP_NUMBER = get_env("WHATSAPP_NUMBER", "5583991148158")
+
     STORE_NAME = "SL PRESENTES"
     STORE_TAGLINE = "Tudo para surpreender quem você ama!"
     CURRENCY = "R$"

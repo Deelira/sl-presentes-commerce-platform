@@ -33,11 +33,6 @@
       <h1 class="mt-2" style="font-size: 1.8rem;">{{ product.name }}</h1>
       <div class="display-6 grad fw-bold my-3">{{ product.price|brl }}</div>
 
-      <!-- OPÇÕES DE PARCELAMENTO -->
-      <div class="mb-3" style="color: #00a650; font-size: 0.9rem;">
-        em até 3x de {{ (product.price / 3)|brl }} sem juros
-      </div>
-
       <p class="text-muted" style="line-height: 1.6;">{{ product.description }}</p>
 
       <!-- STATUS DO ESTOQUE -->
