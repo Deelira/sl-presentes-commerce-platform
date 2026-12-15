@@ -68,6 +68,71 @@ def _create_default_users():
     db.session.commit()
 
 
+def _seed_example_catalog():
+    """Semeia exemplos Boticário/Natura só com o catálogo totalmente vazio.
+
+    São produtos reais das marcas, mas apenas como demonstração da vitrine:
+    nome sinalizado como exemplo, preço zerado ("a confirmar") e foto
+    ilustrativa. O fornecedor-marcador impede recriar os exemplos depois que
+    a administradora removê-los pelo painel.
+    """
+    from models.category import Category
+    from models.product import Product
+    from models.supplier import Supplier
+    from utils.helpers import slugify
+
+    marker_name = "Exemplos de demonstração (remover)"
+    if Product.query.count() > 0 or Supplier.query.filter_by(name=marker_name).first():
+        return
+
+    supplier = Supplier(
+        name=marker_name,
+        notes="Marcador dos produtos de exemplo Boticário/Natura. "
+        "Apague os produtos de exemplo pelo painel quando cadastrar os reais; "
+        "este registro evita que eles voltem sozinhos.",
+    )
+    db.session.add(supplier)
+
+    categories = {}
+    for name in ("O Boticário (exemplo)", "Natura (exemplo)"):
+        category = Category(name=name, slug=slugify(name))
+        db.session.add(category)
+        categories[name] = category
+    db.session.flush()
+
+    examples = [
+        ("EX-BOT-001", "Malbec Desodorante Colônia 100 ml — O Boticário", "O Boticário (exemplo)", "/static/img/exemplo-boticario.svg"),
+        ("EX-BOT-002", "Lily Eau de Parfum 75 ml — O Boticário", "O Boticário (exemplo)", "/static/img/exemplo-boticario.svg"),
+        ("EX-BOT-003", "Egeo Dolce Desodorante Colônia 90 ml — O Boticário", "O Boticário (exemplo)", "/static/img/exemplo-boticario.svg"),
+        ("EX-NAT-001", "Kaiak Clássico Masculino — Natura", "Natura (exemplo)", "/static/img/exemplo-natura.svg"),
+        ("EX-NAT-002", "Essencial Deo Parfum Feminino 100 ml — Natura", "Natura (exemplo)", "/static/img/exemplo-natura.svg"),
+        ("EX-NAT-003", "Ekos Castanha Frescor Deo Colônia — Natura", "Natura (exemplo)", "/static/img/exemplo-natura.svg"),
+    ]
+    for sku, name, category_name, image_url in examples:
+        full_name = f"[Exemplo] {name}"
+        db.session.add(
+            Product(
+                sku=sku,
+                name=full_name,
+                slug=slugify(full_name),
+                description=(
+                    "Produto de exemplo para demonstração da vitrine. "
+                    "Foto ilustrativa e preço a confirmar com a loja."
+                ),
+                price=0,
+                supplier_price=0,
+                stock=5,
+                image_url=image_url,
+                is_active=True,
+                is_featured=True,
+                category_id=categories[category_name].id,
+                supplier_id=supplier.id,
+            )
+        )
+    db.session.commit()
+    logger.info("Catálogo de exemplo Boticário/Natura criado (demonstração)")
+
+
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=False)
     app.config.from_object(config_class)
@@ -169,8 +234,8 @@ def create_app(config_class=Config):
     @app.template_filter("brl")
     def brl_filter(value):
         """Formata valor para moeda brasileira"""
-        if value is None:
-            return "R$ 0,00"
+        if value is None or float(value) == 0:
+            return "Preço a confirmar"
         try:
             return (
                 f"R$ {float(value):,.2f}".replace(",", "X")
@@ -210,6 +275,11 @@ def create_app(config_class=Config):
     with app.app_context():
         db.create_all()
         _create_default_users()  # ← AQUI: chamando a função correta
+        try:
+            _seed_example_catalog()
+        except Exception:
+            db.session.rollback()
+            logger.exception("Não foi possível semear o catálogo de exemplo")
 
     return app
 
