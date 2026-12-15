@@ -77,6 +77,60 @@ def cleanup_outside_catalog(products):
     return deactivated, removed_categories
 
 
+def import_catalog(reset_stock=False):
+    """Importa o catálogo dentro de um contexto Flask já ativo."""
+    data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    products = data["products"]
+
+    db.create_all()
+    created = 0
+    updated = 0
+
+    for item in products:
+        category = get_or_create_category(item["category"])
+        supplier = get_or_create_supplier(item["brand"])
+
+        product = Product.query.filter_by(sku=item["sku"]).first()
+        if product is None:
+            product = Product(sku=item["sku"], stock=item.get("stock", 1))
+            db.session.add(product)
+            created += 1
+        else:
+            updated += 1
+            if reset_stock:
+                product.stock = item.get("stock", 1)
+
+        product.name = item["name"]
+        product.slug = slugify(item["name"])
+        product.description = item.get("description", "")
+        product.price = item["price"]
+        product.image_url = item.get("image_url")
+        product.is_active = bool(item.get("is_active", True))
+        product.is_featured = bool(item.get("is_featured", False))
+        product.category_id = category.id
+        product.supplier_id = supplier.id
+
+    deactivated, removed_categories = cleanup_outside_catalog(products)
+    db.session.commit()
+
+    active = sum(1 for item in products if item.get("is_active", True))
+    result = {
+        "created": created,
+        "updated": updated,
+        "active": active,
+        "inactive": len(products) - active,
+        "deactivated": deactivated,
+        "removed_categories": removed_categories,
+    }
+    print(
+        f"Catálogo importado: {created} criados, {updated} atualizados, "
+        f"{active} ativos e {len(products) - active} inativos. "
+        f"Fora do catálogo: {deactivated} produtos desativados e "
+        f"{removed_categories} categorias removidas."
+    )
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description="Importa o catálogo da SL Presentes.")
     parser.add_argument(
@@ -85,50 +139,9 @@ def main():
         help="Redefine o estoque dos produtos existentes para o valor do arquivo.",
     )
     args = parser.parse_args()
-
-    data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    products = data["products"]
-
     app = create_app()
     with app.app_context():
-        db.create_all()
-        created = 0
-        updated = 0
-
-        for item in products:
-            category = get_or_create_category(item["category"])
-            supplier = get_or_create_supplier(item["brand"])
-
-            product = Product.query.filter_by(sku=item["sku"]).first()
-            if product is None:
-                product = Product(sku=item["sku"], stock=item.get("stock", 1))
-                db.session.add(product)
-                created += 1
-            else:
-                updated += 1
-                if args.reset_stock:
-                    product.stock = item.get("stock", 1)
-
-            product.name = item["name"]
-            product.slug = slugify(item["name"])
-            product.description = item.get("description", "")
-            product.price = item["price"]
-            product.image_url = item.get("image_url")
-            product.is_active = bool(item.get("is_active", True))
-            product.is_featured = bool(item.get("is_featured", False))
-            product.category_id = category.id
-            product.supplier_id = supplier.id
-
-        deactivated, removed_categories = cleanup_outside_catalog(products)
-
-        db.session.commit()
-        active = sum(1 for item in products if item.get("is_active", True))
-        print(
-            f"Catálogo importado: {created} criados, {updated} atualizados, "
-            f"{active} ativos e {len(products) - active} inativos. "
-            f"Fora do catálogo: {deactivated} produtos desativados e "
-            f"{removed_categories} categorias removidas."
-        )
+        import_catalog(reset_stock=args.reset_stock)
 
 
 if __name__ == "__main__":

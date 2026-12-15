@@ -216,7 +216,19 @@ def create_app(config_class=Config):
     with app.app_context():
         db.create_all()
         _bootstrap_admin_user()
-        # O catálogo real é importado com: python import_catalogo.py
+        # Importação única opcional para hospedagens sem terminal.
+        # Ative IMPORT_CATALOGO_ON_START=true, faça deploy, confira a loja
+        # e desligue a variável em seguida.
+        if os.environ.get("IMPORT_CATALOGO_ON_START", "false").lower() == "true":
+            from import_catalogo import import_catalog
+
+            result = import_catalog(
+                reset_stock=os.environ.get(
+                    "IMPORT_CATALOGO_RESET_STOCK", "false"
+                ).lower()
+                == "true"
+            )
+            logger.info("Importação de catálogo na inicialização: %s", result)
 
     return app
 
