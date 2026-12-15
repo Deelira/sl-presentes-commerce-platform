@@ -2,6 +2,7 @@
 
 import logging
 import os
+import secrets
 from datetime import datetime
 from pathlib import Path
 
@@ -26,46 +27,51 @@ mail = Mail()
 migrate = Migrate()
 
 
-def _create_default_users():
-    """Cria usuários padrão para teste se não existirem"""
-    
-    # Usuário Administrador
-    admin_email = os.environ.get("INIT_ADMIN_EMAIL", "admin@exemplo.com")
-    admin_password = os.environ.get("INIT_ADMIN_PASSWORD", "admin123")
-    
-    if not is_placeholder(admin_email) and not is_placeholder(admin_password):
-        admin_exists = User.query.filter_by(email=admin_email).first()
-        if not admin_exists:
-            admin = User(
-                name="Administrador", 
-                email=admin_email, 
-                role="admin"
-            )
-            admin.set_password(admin_password)
-            db.session.add(admin)
-            logger.info(f"Administrador criado: {admin_email}")
-    else:
-        logger.warning("Admin não criado: credenciais inválidas ou não configuradas")
-    
-    # Usuário Comum (para testes)
-    user_email = os.environ.get("TEST_USER_EMAIL", "cliente@exemplo.com")
-    user_password = os.environ.get("TEST_USER_PASSWORD", "cliente123")
-    
-    if not is_placeholder(user_email) and not is_placeholder(user_password):
-        user_exists = User.query.filter_by(email=user_email).first()
-        if not user_exists:
-            user = User(
-                name="Cliente Teste", 
-                email=user_email, 
-                role="user"
-            )
-            user.set_password(user_password)
-            db.session.add(user)
-            logger.info(f"Usuário comum criado: {user_email}")
-    else:
-        logger.warning("Usuário comum não criado: credenciais inválidas ou não configuradas")
-    
-    db.session.commit()
+_KNOWN_DEFAULT_CREDENTIALS = {
+    "admin@exemplo.com": "admin123",
+    "cliente@exemplo.com": "cliente123",
+}
+_WEAK_PASSWORDS = {"admin123", "cliente123", "123456", "password", "senha123"}
+
+
+def _disable_known_default_users():
+    """Neutraliza contas de demonstração com senha pública conhecida."""
+    changed = False
+    for email, password in _KNOWN_DEFAULT_CREDENTIALS.items():
+        user = User.query.filter_by(email=email).first()
+        if user and user.check_password(password):
+            user.is_active_flag = False
+            user.set_password(secrets.token_urlsafe(32))
+            changed = True
+            logger.warning("Conta de demonstração desativada: %s", email)
+    if changed:
+        db.session.commit()
+
+
+def _bootstrap_admin_user():
+    """Cria o admin inicial somente com credenciais explícitas e seguras."""
+    _disable_known_default_users()
+
+    admin_email = os.environ.get("INIT_ADMIN_EMAIL", "").strip()
+    admin_password = os.environ.get("INIT_ADMIN_PASSWORD", "")
+    if not admin_email or not admin_password:
+        return
+    if (
+        is_placeholder(admin_email)
+        or is_placeholder(admin_password)
+        or admin_email.lower().endswith("@exemplo.com")
+        or admin_password in _WEAK_PASSWORDS
+        or len(admin_password) < 12
+    ):
+        logger.warning("Admin inicial não criado: configure e-mail real e senha forte.")
+        return
+
+    if not User.query.filter_by(email=admin_email).first():
+        admin = User(name="Administrador", email=admin_email, role="admin")
+        admin.set_password(admin_password)
+        db.session.add(admin)
+        db.session.commit()
+        logger.info("Administrador inicial criado: %s", admin_email)
 
 
 def create_app(config_class=Config):
@@ -209,7 +215,7 @@ def create_app(config_class=Config):
     # Criar usuários padrão dentro do contexto da aplicação
     with app.app_context():
         db.create_all()
-        _create_default_users()
+        _bootstrap_admin_user()
         # O catálogo real é importado com: python import_catalogo.py
 
     return app
