@@ -68,89 +68,6 @@ def _create_default_users():
     db.session.commit()
 
 
-_EXAMPLE_DESCRIPTION = (
-    "Produto de exemplo para demonstração da vitrine. "
-    "Preço R$ 0,00 por enquanto, só para ver como fica."
-)
-_EXAMPLE_PRODUCTS = [
-    ("EX-BOT-001", "Malbec Desodorante Colônia 100 ml — O Boticário", "O Boticário (exemplo)", "https://assets.pechinchou.com.br/media/img/products/real/017e70b9-1705-4e46-9e78-60b232dc47da_ENo6w7o.webp"),
-    ("EX-BOT-002", "Lily Eau de Parfum 75 ml — O Boticário", "O Boticário (exemplo)", "https://checkout.oboticario.pt/cdn/shop/files/03__BOTI_C09___ECOM___LP_LILY_GALLERY_1500X1800_01.jpg"),
-    ("EX-BOT-003", "Egeo Dolce Desodorante Colônia 90 ml — O Boticário", "O Boticário (exemplo)", "https://cdn.awsli.com.br/800x800/2730/2730444/produto/261036688/egeo-dulce-ym8rl2tjzd.png"),
-    ("EX-NAT-001", "Kaiak Clássico Masculino — Natura", "Natura (exemplo)", "https://production.na01.natura.com/on/demandware.static/-/Sites-nat-mex-b2b2c-catalog/default/dw094a9dc2/produtos/NATMEX-111171_2.jpg"),
-    ("EX-NAT-002", "Essencial Deo Parfum Feminino 100 ml — Natura", "Natura (exemplo)", "https://www.tacomparado.com.br/images/produtos/cuidado-pessoal/natura-essencial-deo-parfum-feminino-100ml.webp"),
-    ("EX-NAT-003", "Ekos Castanha Frescor Deo Colônia — Natura", "Natura (exemplo)", "https://cdn.awsli.com.br/2500x2500/2775/2775203/produto/381754149/ekos-castanha-frescor-dd877oj98x.png"),
-]
-
-
-def _seed_example_catalog():
-    """Semeia exemplos Boticário/Natura só com o catálogo totalmente vazio.
-
-    São produtos reais das marcas, mas apenas como demonstração da vitrine:
-    nome sinalizado como exemplo, preço R$ 0,00 por enquanto e foto real
-    do produto. O fornecedor-marcador impede recriar os exemplos depois que
-    a administradora removê-los pelo painel.
-    """
-    from models.category import Category
-    from models.product import Product
-    from models.supplier import Supplier
-    from utils.helpers import slugify
-
-    marker_name = "Exemplos de demonstração (remover)"
-    if Supplier.query.filter_by(name=marker_name).first():
-        # Exemplos já semeados: atualiza foto real e preço R$ 0,00 dos que
-        # continuam sinalizados como exemplo, sem recriar os removidos.
-        changed = False
-        for sku, _name, _cat, image_url in _EXAMPLE_PRODUCTS:
-            product = Product.query.filter_by(sku=sku).first()
-            if product and product.name.startswith("[Exemplo]"):
-                product.image_url = image_url
-                product.price = 0
-                product.description = _EXAMPLE_DESCRIPTION
-                changed = True
-        if changed:
-            db.session.commit()
-        return
-    if Product.query.count() > 0:
-        return
-
-    supplier = Supplier(
-        name=marker_name,
-        notes="Marcador dos produtos de exemplo Boticário/Natura. "
-        "Apague os produtos de exemplo pelo painel quando cadastrar os reais; "
-        "este registro evita que eles voltem sozinhos.",
-    )
-    db.session.add(supplier)
-
-    categories = {}
-    for name in ("O Boticário (exemplo)", "Natura (exemplo)"):
-        category = Category(name=name, slug=slugify(name))
-        db.session.add(category)
-        categories[name] = category
-    db.session.flush()
-
-    examples = _EXAMPLE_PRODUCTS
-    for sku, name, category_name, image_url in examples:
-        full_name = f"[Exemplo] {name}"
-        db.session.add(
-            Product(
-                sku=sku,
-                name=full_name,
-                slug=slugify(full_name),
-                description=_EXAMPLE_DESCRIPTION,
-                price=0,
-                supplier_price=0,
-                stock=5,
-                image_url=image_url,
-                is_active=True,
-                is_featured=True,
-                category_id=categories[category_name].id,
-                supplier_id=supplier.id,
-            )
-        )
-    db.session.commit()
-    logger.info("Catálogo de exemplo Boticário/Natura criado (demonstração)")
-
-
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=False)
     app.config.from_object(config_class)
@@ -292,12 +209,8 @@ def create_app(config_class=Config):
     # Criar usuários padrão dentro do contexto da aplicação
     with app.app_context():
         db.create_all()
-        _create_default_users()  # ← AQUI: chamando a função correta
-        try:
-            _seed_example_catalog()
-        except Exception:
-            db.session.rollback()
-            logger.exception("Não foi possível semear o catálogo de exemplo")
+        _create_default_users()
+        # O catálogo real é importado com: python import_catalogo.py
 
     return app
 
