@@ -17,6 +17,9 @@ def _normalize_database_uri(uri: str | None) -> str:
     if not uri:
         return f"sqlite:///{BASE_DIR / 'instance' / 'sl-presentes.db'}"
 
+    if uri.startswith("postgres://"):
+        return "postgresql://" + uri.removeprefix("postgres://")
+
     if uri.startswith("sqlite:///") and not uri.startswith("sqlite:////"):
         relative_path = uri.replace("sqlite:///", "", 1)
         absolute_path = (BASE_DIR / relative_path).resolve()
@@ -66,30 +69,18 @@ class Config:
     # sem mexer no código): CUPOM_CODIGO, CUPOM_PERCENTUAL, CUPOM_ATIVO.
     CUPOM_CODIGO = get_env("CUPOM_CODIGO", "BEMVINDA10")
     CUPOM_PERCENTUAL = get_env("CUPOM_PERCENTUAL", "10")
-    CUPOM_ATIVO = get_env("CUPOM_ATIVO", "true").lower() == "true"
+    CUPOM_ATIVO = get_env("CUPOM_ATIVO", "false").lower() == "true"
 
     STORE_NAME = "SL PRESENTES"
     STORE_TAGLINE = "Tudo para surpreender quem você ama!"
     CURRENCY = "R$"
 
 
-# Configurações de e-mail - GMAIL
-MAIL_SERVER = "smtp.gmail.com"
-MAIL_PORT = 587
-MAIL_USE_TLS = True
-MAIL_USE_SSL = False
-MAIL_USERNAME = "seu-email@gmail.com"  # Seu e-mail
-MAIL_PASSWORD = "sua-senha-de-app"  # Senha de app do Gmail
-MAIL_DEFAULT_SENDER = "seu-email@gmail.com"
-
-# Como criar senha de app no Gmail:
-
-# Acesse: https://myaccount.google.com/security
-
-# Ative "Verificação em duas etapas"
-
-# Vá em "Senhas de app"
-
-# Selecione "E-mail" e "Windows Computer"
-
-# Copie a senha de 16 dígitos gerada
+# E-mail transacional opcional, configurado somente por variáveis de ambiente.
+MAIL_SERVER = get_env("MAIL_SERVER", "smtp.gmail.com")
+MAIL_PORT = int(get_env("MAIL_PORT", "587"))
+MAIL_USE_TLS = get_env("MAIL_USE_TLS", "true").lower() == "true"
+MAIL_USE_SSL = get_env("MAIL_USE_SSL", "false").lower() == "true"
+MAIL_USERNAME = get_env("MAIL_USERNAME")
+MAIL_PASSWORD = get_env("MAIL_PASSWORD")
+MAIL_DEFAULT_SENDER = get_env("MAIL_DEFAULT_SENDER", MAIL_USERNAME)
