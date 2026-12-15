@@ -7,6 +7,10 @@ Uso:
 Por padrão, produtos já existentes têm nome, descrição, preço, imagem,
 categoria, fornecedor e status atualizados, mas o estoque atual é preservado.
 Use --reset-stock apenas quando quiser voltar todos ao estoque do arquivo.
+
+Produtos fora do arquivo (como os antigos produtos de exemplo) são
+desativados e removidos das categorias da vitrine, deixando apenas o
+catálogo importado, separado por categoria.
 """
 
 import argparse
@@ -41,6 +45,36 @@ def get_or_create_supplier(name):
         db.session.add(supplier)
         db.session.flush()
     return supplier
+
+
+def cleanup_outside_catalog(products):
+    """Desativa produtos fora do catálogo e remove categorias que não são dele."""
+    catalog_skus = {item["sku"] for item in products}
+    catalog_category_slugs = {slugify(item["category"]) for item in products}
+
+    deactivated = 0
+    for product in Product.query.all():
+        if product.sku in catalog_skus:
+            continue
+        product.is_active = False
+        product.is_featured = False
+        product.category_id = None
+        if product.sku.startswith("EX-") or product.name.startswith("[Exemplo]"):
+            product.supplier_id = None
+        deactivated += 1
+    db.session.flush()
+
+    removed_categories = 0
+    for category in Category.query.all():
+        if category.slug not in catalog_category_slugs:
+            db.session.delete(category)
+            removed_categories += 1
+
+    marker = Supplier.query.filter_by(name="Exemplos de demonstração (remover)").first()
+    if marker is not None and not Product.query.filter_by(supplier_id=marker.id).first():
+        db.session.delete(marker)
+
+    return deactivated, removed_categories
 
 
 def main():
@@ -85,11 +119,15 @@ def main():
             product.category_id = category.id
             product.supplier_id = supplier.id
 
+        deactivated, removed_categories = cleanup_outside_catalog(products)
+
         db.session.commit()
         active = sum(1 for item in products if item.get("is_active", True))
         print(
             f"Catálogo importado: {created} criados, {updated} atualizados, "
-            f"{active} ativos e {len(products) - active} inativos."
+            f"{active} ativos e {len(products) - active} inativos. "
+            f"Fora do catálogo: {deactivated} produtos desativados e "
+            f"{removed_categories} categorias removidas."
         )
 
 
