@@ -21,6 +21,28 @@ from flask_mail import Message
 
 shop_bp = Blueprint("shop", __name__)
 
+# Busca por ocasião: cada ocasião procura palavras-chave no nome, na
+# descrição e na categoria do produto (a administradora ajuda escrevendo
+# a ocasião na descrição ao cadastrar, ex.: "ideal para Dia das Mães").
+OCASIOES = [
+    {"slug": "aniversario", "nome": "Aniversário",
+     "termos": ["aniversário", "aniversario", "presente", "kit", "colônia", "colonia", "perfume", "parfum"]},
+    {"slug": "dia-das-maes", "nome": "Dia das Mães",
+     "termos": ["mães", "maes", "mãe", "mae", "feminino", "floral", "essencial", "lily"]},
+    {"slug": "dia-dos-namorados", "nome": "Dia dos Namorados",
+     "termos": ["namorados", "romântico", "romantico", "doce", "egeo", "parfum"]},
+    {"slug": "natal", "nome": "Natal",
+     "termos": ["natal", "kit", "presente", "colônia", "colonia"]},
+    {"slug": "amigo-secreto", "nome": "Amigo secreto",
+     "termos": ["amigo secreto", "presente", "kit", "colônia", "colonia", "perfume"]},
+    {"slug": "para-ele", "nome": "Para ele",
+     "termos": ["masculino", "malbec", "kaiak", "homem"]},
+    {"slug": "para-ela", "nome": "Para ela",
+     "termos": ["feminino", "lily", "egeo", "essencial", "ekos", "mulher"]},
+    {"slug": "autocuidado", "nome": "Autocuidado",
+     "termos": ["autocuidado", "banho", "hidratante", "ekos", "castanha", "creme"]},
+]
+
 
 @shop_bp.route("/")
 def home():
@@ -79,6 +101,7 @@ def home():
         top_selling=top_selling,
         categories=categories,
         nav_categories=nav_categories,
+        ocasioes=OCASIOES,
     )
 
 
@@ -88,6 +111,8 @@ def products():
     cat = request.args.get("cat")
     page = request.args.get("page", 1, type=int)
     sort = request.args.get("sort", "random")
+    ocasiao_slug = request.args.get("ocasiao", "").strip()
+    ocasiao_atual = next((o for o in OCASIOES if o["slug"] == ocasiao_slug), None)
 
     # 🔥 CORREÇÃO: Remover a condição "stock > 0" para mostrar todos os produtos
     query = Product.query.filter(Product.is_active == True)  # Removeu o "stock > 0"
@@ -98,6 +123,19 @@ def products():
         query = query.filter(
             or_(Product.name.ilike(like), Product.description.ilike(like))
         )
+
+    # Busca por ocasião (palavras-chave em nome/descrição/categoria)
+    if ocasiao_atual:
+        condicoes = []
+        for termo in ocasiao_atual["termos"]:
+            like = f"%{termo}%"
+            condicoes.extend(
+                [
+                    Product.name.ilike(like),
+                    Product.description.ilike(like),
+                ]
+            )
+        query = query.filter(or_(*condicoes))
 
     # Aplicar filtro de categoria
     current_category = None
@@ -148,6 +186,8 @@ def products():
         current_category=current_category,
         sort=sort,
         nav_categories=nav_categories,
+        ocasioes=OCASIOES,
+        ocasiao_atual=ocasiao_atual,
     )
 
 

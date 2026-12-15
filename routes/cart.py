@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from flask import Blueprint, current_app, render_template, redirect, url_for, request, flash, jsonify
+from flask import Blueprint, current_app, render_template, redirect, url_for, request, flash, jsonify, session
 from services import cart as cart_service
 from models import db
 from models.product import Product
@@ -20,6 +20,26 @@ def _brl(value):
         return "R$ 0,00"
 
 
+def _cupom_cfg():
+    """Cupom demonstrável configurado por ambiente (ver config.py)."""
+    codigo = (current_app.config.get("CUPOM_CODIGO") or "").strip().upper()
+    try:
+        percentual = float(str(current_app.config.get("CUPOM_PERCENTUAL") or "0").replace(",", "."))
+    except ValueError:
+        percentual = 0
+    ativo = bool(current_app.config.get("CUPOM_ATIVO")) and bool(codigo) and percentual > 0
+    return {"codigo": codigo, "percentual": percentual, "ativo": ativo}
+
+
+def _desconto(total):
+    """Desconto do cupom aplicado na sessão (0 se nenhum/inválido)."""
+    cfg = _cupom_cfg()
+    aplicado = (session.get("cupom") or "").strip().upper()
+    if not cfg["ativo"] or aplicado != cfg["codigo"] or total <= 0:
+        return 0.0
+    return round(min(total, total * cfg["percentual"] / 100), 2)
+
+
 @cart_bp.route("/")
 def view():
     # 🔥 Sincroniza carrinho com banco antes de mostrar
@@ -28,7 +48,17 @@ def view():
     items = cart_service.items()
     total = cart_service.total()
 
-    return render_template("shop/cart.html", items=items, total=total)
+    desconto = _desconto(total)
+    return render_template(
+        "shop/cart.html",
+        items=items,
+        total=total,
+        desconto=desconto,
+        total_final=round(total - desconto, 2),
+        cupom_aplicado=session.get("cupom", ""),
+        cupom_demo=_cupom_cfg(),
+        presente=session.get("presente", {}),
+    )
 
 
 @cart_bp.route("/add/<int:product_id>", methods=["POST"])
@@ -241,7 +271,25 @@ def summary():
     )
 
 
-@cart_bp.route("/whatsapp", methods=["GET"])
+@cart_bp.route("/cupom", methods=["POST"])
+def cupom():
+    """Aplica/remove o cupom demonstrável da vitrine."""
+    codigo = (request.form.get("cupom") or "").strip().upper()
+    cfg = _cupom_cfg()
+    if not codigo:
+        session.pop("cupom", None)
+        flash("Cupom removido.", "info")
+    elif cfg["ativo"] and codigo == cfg["codigo"]:
+        session["cupom"] = codigo
+        flash(f"Cupom {codigo} aplicado: {cfg['percentual']:g}% de desconto no pedido.", "success")
+    else:
+        session.pop("cupom", None)
+        flash("Esse cupom não está valendo agora. Confira o código.", "warning")
+    session.modified = True
+    return redirect(url_for("cart.view"))
+
+
+@cart_bp.route("/whatsapp", methods=["GET", "POST"])
 def whatsapp():
     """Monta o pedido e redireciona para o WhatsApp da loja. Não exige login."""
     # Sincroniza com o banco e verifica o estoque antes de montar a mensagem
@@ -277,6 +325,21 @@ def whatsapp():
     # entrar no carrinho, e o pedido foi feito. O carrinho é mantido para
     # o cliente poder reenviar o pedido, se precisar.
     total = cart_service.total()
+    desconto = _desconto(total)
+    total_final = round(total - desconto, 2)
+
+    # Kit presenteável + cartão de mensagem (formulário do carrinho).
+    # Guardado na sessão para a recuperação do carrinho manter a escolha.
+    presente = session.get("presente", {})
+    if request.method == "POST":
+        presente = {
+            "kit": (request.form.get("kit") or "").strip(),
+            "cartao_para": (request.form.get("cartao_para") or "").strip(),
+            "cartao_de": (request.form.get("cartao_de") or "").strip(),
+            "cartao_mensagem": (request.form.get("cartao_mensagem") or "").strip(),
+        }
+        session["presente"] = presente
+        session.modified = True
 
     lines = ["Olá! Quero fazer um pedido na SL Presents:", ""]
     for item in items:
@@ -286,7 +349,26 @@ def whatsapp():
             f"(subtotal {_brl(subtotal)})"
         )
     lines.append("")
-    lines.append(f"Total: {_brl(total)}")
+    lines.append(f"Subtotal: {_brl(total)}")
+    if desconto > 0:
+        lines.append(
+            f"Cupom {session.get('cupom', '')}: − {_brl(desconto)}"
+        )
+    lines.append(f"Total: {_brl(total_final)}")
+    if presente.get("kit"):
+        lines.append("")
+        lines.append(
+            f"Kit presenteável: {presente['kit']} "
+            "(valor da embalagem a confirmar com a loja)"
+        )
+    if presente.get("cartao_mensagem") or presente.get("cartao_para"):
+        lines.append("")
+        lines.append("Cartão de mensagem:")
+        if presente.get("cartao_para"):
+            lines.append(f"Para: {presente['cartao_para']}")
+        lines.append(f"Mensagem: {presente.get('cartao_mensagem', '')}")
+        if presente.get("cartao_de"):
+            lines.append(f"De: {presente['cartao_de']}")
 
     message = "\n".join(lines)
     number = current_app.config.get("STORE_WHATSAPP_NUMBER", "")

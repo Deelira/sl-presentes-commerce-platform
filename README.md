@@ -96,3 +96,12 @@ gunicorn -w 4 -b 0.0.0.0:8000 "app:create_app()"
 
 # Testar conexão com banco
 python -c "from app import create_app; app=create_app(); print('OK')"
+## Novidades 15/12/2026 — vitrine que presenteia
+
+- **Kit presenteável** no carrinho: caixa com laço ou sacola com papel de seda (valor da embalagem a confirmar no WhatsApp, sem preço inventado).
+- **Cartão de mensagem** no pedido: para quem, de quem e a mensagem vão junto na mensagem do WhatsApp.
+- **Avise-me quando voltar**: produto esgotado ganha botão que abre o WhatsApp da loja com o pedido de aviso pronto.
+- **Busca por ocasião**: Aniversário, Dia das Mães, Dia dos Namorados, Natal, Amigo secreto, Para ele, Para ela e Autocuidado (palavras-chave em nome/descrição; escrever a ocasião na descrição do produto ajuda).
+- **Cupom demonstrável**: `BEMVINDA10` (10%), trocável/desligável por ambiente (`CUPOM_CODIGO`, `CUPOM_PERCENTUAL`, `CUPOM_ATIVO`) sem mexer no código.
+- **Recuperação de carrinho**: itens guardados neste aparelho; se o carrinho esvaziar, a página oferece recolocar tudo.
+- Exemplos Boticário/Natura continuam sinalizados como demonstração. Sem pagamento online: pedido e pagamento seguem pelo WhatsApp.

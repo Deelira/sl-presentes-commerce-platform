@@ -23,6 +23,20 @@
     <div class="glow"></div>
 </section>
 
+{% if ocasioes %}
+<section class="section" id="ocasioes">
+  <div class="container text-center">
+    <span class="eyebrow">Para cada momento</span>
+    <h2 class="mt-1 mb-4">Comprar por ocasião</h2>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      {% for o in ocasioes %}
+      <a class="btn btn-ghost" href="{{ url_for('shop.products', ocasiao=o.slug) }}">{{ o.nome }}</a>
+      {% endfor %}
+    </div>
+    <p class="text-muted mt-3">No carrinho você monta o kit presenteável e escreve o cartão de mensagem — a gente capricha na entrega.</p>
+  </div>
+</section>
+{% endif %}
 {% if featured %}
 <section class="section" id="destaques">
   <div class="container">

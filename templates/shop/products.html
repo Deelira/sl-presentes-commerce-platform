@@ -31,6 +31,19 @@
         </div>
       </div>
 
+      <!-- Busca por ocasião -->
+      <div class="d-flex flex-wrap gap-2 justify-content-center mb-4" aria-label="Buscar por ocasião">
+        <a class="btn btn-sm {% if not ocasiao_atual %}btn-neon{% else %}btn-ghost{% endif %}" href="{{ url_for('shop.products') }}">Todas as ocasiões</a>
+        {% for o in ocasioes %}
+        <a class="btn btn-sm {% if ocasiao_atual and ocasiao_atual.slug == o.slug %}btn-neon{% else %}btn-ghost{% endif %}"
+           href="{{ url_for('shop.products', ocasiao=o.slug) }}">{{ o.nome }}</a>
+        {% endfor %}
+      </div>
+      {% if ocasiao_atual %}
+      <p class="text-muted text-center">Ideias para <strong>{{ ocasiao_atual.nome }}</strong> — não achou o presente certo?
+        <a href="https://wa.me/{{ WHATSAPP_NUMBER }}?text={{ ('Olá, SL Presents! Procuro um presente para ' ~ ocasiao_atual.nome ~ '. Pode me ajudar?')|urlencode }}" target="_blank" rel="noopener">Chama a gente no WhatsApp</a> que a gente monta o kit com você.</p>
+      {% endif %}
+
       <div class="row g-3 g-md-4">
         {% for p in pagination.items %}
         {% include "partials/product_card.html" %}
@@ -81,7 +94,7 @@
           {% if n %}
           <li class="page-item {% if n == pagination.page %}active{% endif %}">
             <a class="page-link bg-transparent border-secondary text-light"
-              href="?page={{ n }}&q={{ q }}&cat={{ current_cat or '' }}&sort={{ sort or 'popular' }}">
+              href="?page={{ n }}&q={{ q }}&cat={{ current_cat or '' }}&sort={{ sort or 'popular' }}&ocasiao={{ ocasiao_atual.slug if ocasiao_atual else '' }}">
               {{ n }}
             </a>
           </li>

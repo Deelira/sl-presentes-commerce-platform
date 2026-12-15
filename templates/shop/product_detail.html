@@ -64,10 +64,30 @@
           </button>
         </div>
       </form>
+      <p class="text-muted small mt-3">🎁 Vai presentear? No carrinho você monta o kit presenteável e escreve o cartão de mensagem.</p>
       {% else %}
       <p class="text-muted mt-2 small">
-        Este produto está temporariamente indisponível. Volte em breve!
+        Este produto está temporariamente indisponível — mas a gente te avisa quando voltar.
       </p>
+      <div class="card-neo p-3 mt-3" style="max-width:480px">
+        <strong>Avise-me quando voltar</strong>
+        <p class="text-muted small mt-1">Deixe seu nome e toque no botão: abre o WhatsApp da loja com o pedido de aviso prontinho, é só enviar.</p>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <input class="form-control" id="aviseNome" maxlength="60" placeholder="Seu nome">
+          <button class="btn btn-neon" type="button" id="aviseBtn" style="white-space:nowrap">Avise-me no WhatsApp</button>
+        </div>
+        <p class="text-muted small mt-2 mb-0" id="aviseOk" hidden>Prontinho! É só enviar a mensagem no WhatsApp que a gente te chama quando chegar.</p>
+      </div>
+      <script>
+        document.getElementById('aviseBtn').addEventListener('click', function () {
+          var nome = document.getElementById('aviseNome').value.trim();
+          var texto = 'Olá, SL Presents! ' + (nome ? 'Sou ' + nome + '. ' : '')
+            + 'Me avise quando voltar: {{ product.name }}. Quero garantir o meu!';
+          try { localStorage.setItem('sl_avise_{{ product.id }}', nome); } catch (e) {}
+          document.getElementById('aviseOk').hidden = false;
+          window.open('https://wa.me/{{ WHATSAPP_NUMBER }}?text=' + encodeURIComponent(texto), '_blank');
+        });
+      </script>
       {% endif %}
 
       <div class="mt-4 pt-3 border-top">

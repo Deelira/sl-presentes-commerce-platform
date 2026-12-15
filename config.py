@@ -62,6 +62,12 @@ class Config:
     # WhatsApp da loja (pedidos da vitrine). Sobrescreva com WHATSAPP_NUMBER.
     STORE_WHATSAPP_NUMBER = get_env("WHATSAPP_NUMBER", "5583991148158")
 
+    # Cupom demonstrável da vitrine (a loja troca/desliga por ambiente,
+    # sem mexer no código): CUPOM_CODIGO, CUPOM_PERCENTUAL, CUPOM_ATIVO.
+    CUPOM_CODIGO = get_env("CUPOM_CODIGO", "BEMVINDA10")
+    CUPOM_PERCENTUAL = get_env("CUPOM_PERCENTUAL", "10")
+    CUPOM_ATIVO = get_env("CUPOM_ATIVO", "true").lower() == "true"
+
     STORE_NAME = "SL PRESENTES"
     STORE_TAGLINE = "Tudo para surpreender quem você ama!"
     CURRENCY = "R$"

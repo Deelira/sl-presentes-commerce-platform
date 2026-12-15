@@ -55,6 +55,41 @@
       {% endfor %}
     </div>
 
+    <!-- Kit presenteável + cartão de mensagem -->
+    <form action="{{ url_for('cart.whatsapp') }}" method="post" id="pedidoForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="card-neo mt-4 p-3 p-sm-4">
+        <h6 class="text-muted mb-3 text-center">🎁 Vai presentear? Monte o kit</h6>
+        <div class="d-flex flex-column gap-2" style="max-width:520px;margin:0 auto;text-align:left">
+          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="" {% if not presente.get('kit') %}checked{% endif %}> Sem kit, só os produtos</label>
+          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Caixa presenteável com laço" {% if presente.get('kit') == 'Caixa presenteável com laço' %}checked{% endif %}> Caixa presenteável com laço <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
+          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Sacola presenteável com papel de seda" {% if presente.get('kit') == 'Sacola presenteável com papel de seda' %}checked{% endif %}> Sacola presenteável com papel de seda <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
+        </div>
+        <h6 class="text-muted mt-4 mb-3 text-center">💌 Cartão de mensagem (grátis)</h6>
+        <div style="max-width:520px;margin:0 auto">
+          <div class="row g-2">
+            <div class="col-12 col-sm-6"><input class="form-control" name="cartao_para" maxlength="60" placeholder="Para quem é?" value="{{ presente.get('cartao_para','') }}"></div>
+            <div class="col-12 col-sm-6"><input class="form-control" name="cartao_de" maxlength="60" placeholder="Quem está presenteando?" value="{{ presente.get('cartao_de','') }}"></div>
+          </div>
+          <textarea class="form-control mt-2" name="cartao_mensagem" rows="3" maxlength="300" placeholder="Escreva a mensagem do cartão…">{{ presente.get('cartao_mensagem','') }}</textarea>
+          <p class="text-muted small mt-2 mb-0 text-center">A gente escreve o cartão do seu jeito e coloca junto do presente.</p>
+        </div>
+      </div>
+    </form>
+
+    <!-- Cupom demonstrável -->
+    <div class="card-neo mt-4 p-3 p-sm-4">
+      <h6 class="text-muted mb-3 text-center">🏷️ Tem cupom?</h6>
+      <form action="{{ url_for('cart.cupom') }}" method="post" class="d-flex flex-column flex-sm-row gap-2 justify-content-center" style="max-width:520px;margin:0 auto">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control text-uppercase" name="cupom" placeholder="Código do cupom" value="{{ cupom_aplicado }}">
+        <button class="btn btn-ghost" type="submit">Aplicar</button>
+      </form>
+      {% if cupom_demo.ativo %}
+      <p class="text-muted small text-center mt-2 mb-0">Cupom demonstrável da vitrine: <strong>{{ cupom_demo.codigo }}</strong> ({{ cupom_demo.percentual|int }}% de desconto). A loja pode trocar ou desligar quando quiser.</p>
+      {% endif %}
+    </div>
+
     <!-- Card de resumo responsivo -->
     <div class="card-neo mt-5 p-3 p-sm-4">
       <div class="row justify-content-center">
@@ -65,13 +100,19 @@
               <span class="text-muted">Subtotal ({{ items|sum(attribute='qty') }} itens):</span>
               <span class="fw-semibold">{{ total|brl }}</span>
             </div>
+            {% if desconto and desconto > 0 %}
+            <div class="d-flex justify-content-between gap-2 gap-sm-4 mb-2">
+              <span class="text-muted">Cupom {{ cupom_aplicado }}:</span>
+              <span class="fw-semibold" style="color:#37d67a;">− {{ desconto|brl }}</span>
+            </div>
+            {% endif %}
             <div class="d-flex justify-content-between gap-2 gap-sm-4 mb-2">
               <span class="text-muted">Frete:</span>
               <span class="fw-semibold" style="color: #ff69b4;">Grátis</span>
             </div>
             <div class="d-flex justify-content-between gap-2 gap-sm-4 pt-2 border-top">
               <span class="fw-bold">Total:</span>
-              <span class="fw-bold h5 mb-0 grad">{{ total|brl }}</span>
+              <span class="fw-bold h5 mb-0 grad">{{ total_final|brl }}</span>
             </div>
           </div>
         </div>
@@ -83,15 +124,17 @@
       <a href="{{ url_for('shop.products') }}" class="btn btn-outline-secondary">
         ← Continuar comprando
       </a>
-      <a href="{{ url_for('cart.whatsapp') }}" class="btn btn-neon">
+      <button type="submit" form="pedidoForm" class="btn btn-neon">
         💬 Enviar pedido no WhatsApp →
-      </a>
+      </button>
     </div>
     <p class="text-muted small text-center mt-3">
       Você será redirecionado para o WhatsApp para confirmar o pedido com a loja. O pagamento é combinado por lá.
+      <br>Seu carrinho fica guardado neste aparelho: se sair e voltar, a gente te lembra dele.
     </p>
 
     {% else %}
+    <div id="recuperacao"></div>
     <div class="card-neo p-4 p-sm-5 text-center">
       <p class="lead text-muted">Seu carrinho está vazio.</p>
       <a class="btn btn-neon" href="{{ url_for('shop.products') }}">Explorar produtos</a>
@@ -101,6 +144,45 @@
   </div>
 </section>
 
+<script>
+  // Recuperação de carrinho: guarda os itens neste aparelho e, se o
+  // carrinho esvaziar (sessão expirada etc.), oferece recolocar tudo.
+  (function () {
+    var KEY = 'sl_cart_backup';
+    {% if items %}
+    try {
+      localStorage.setItem(KEY, JSON.stringify({{ items|tojson }}.map(function (i) {
+        return { id: i.id, name: i.name, qty: i.qty };
+      })));
+    } catch (e) {}
+    {% else %}
+    var box = document.getElementById('recuperacao');
+    var backup = [];
+    try { backup = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    if (box && backup.length) {
+      var csrf = '{{ csrf_token() }}';
+      box.innerHTML = '<div class="card-neo p-4 mb-4 text-center">'
+        + '<h5>Você deixou um carrinho pra trás 💝</h5>'
+        + '<p class="text-muted">Quer continuar de onde parou? Era isto aqui:</p>'
+        + '<ul class="list-unstyled">' + backup.map(function (i) {
+            return '<li>' + i.qty + 'x ' + i.name + '</li>';
+          }).join('') + '</ul>'
+        + backup.map(function (i) {
+            return '<form action="/cart/add/' + i.id + '" method="post" class="d-inline-block m-1">'
+              + '<input type="hidden" name="csrf_token" value="' + csrf + '">'
+              + '<input type="hidden" name="qty" value="' + i.qty + '">'
+              + '<button class="btn btn-neon btn-sm" type="submit">Recolocar ' + i.name + '</button></form>';
+          }).join('')
+        + '<div class="mt-3"><button class="btn btn-link text-muted" id="limparRecuperacao" type="button">Não quero mais, limpar</button></div>'
+        + '</div>';
+      document.getElementById('limparRecuperacao').addEventListener('click', function () {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        box.innerHTML = '';
+      });
+    }
+    {% endif %}
+  })();
+</script>
 <script>
   // Validação em tempo real nos campos de quantidade
   document.querySelectorAll('.qty-input').forEach(input => {
