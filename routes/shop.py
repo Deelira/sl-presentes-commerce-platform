@@ -18,6 +18,7 @@ from models.order_request import OrderRequest
 from models.order import OrderItem  # Importando OrderItem do mesmo arquivo
 from models import db
 from flask_mail import Message
+from services.reservations import release_expired_reservations
 
 shop_bp = Blueprint("shop", __name__)
 
@@ -46,6 +47,7 @@ OCASIOES = [
 
 @shop_bp.route("/")
 def home():
+    release_expired_reservations()
     # 🔥 Mostrar produtos mesmo sem estoque (com badge esgotado)
     featured = (
         Product.query.filter(Product.is_active == True)  # Removeu o "stock > 0"
@@ -107,6 +109,7 @@ def home():
 
 @shop_bp.route("/produtos")
 def products():
+    release_expired_reservations()
     q = request.args.get("q", "").strip()
     cat = request.args.get("cat")
     page = request.args.get("page", 1, type=int)
@@ -193,6 +196,7 @@ def products():
 
 @shop_bp.route("/produto/<slug>")
 def product_detail(slug):
+    release_expired_reservations()
     # 🔥 Remover "stock > 0" para mostrar produto mesmo esgotado
     product = Product.query.filter(
         Product.slug == slug,
@@ -225,6 +229,7 @@ def product_detail(slug):
 
 @shop_bp.route("/categoria/<slug>")
 def category(slug):
+    release_expired_reservations()
     cat = Category.query.filter_by(slug=slug).first_or_404()
 
     # Buscar produtos da categoria com ordenação padrão aleatória
@@ -442,6 +447,7 @@ def request_order_cancellation(order_id):
 # 🔥 API de busca em tempo real (Live Search)
 @shop_bp.route("/api/search")
 def api_search():
+    release_expired_reservations()
     """
     Retorna produtos filtrados em tempo real em formato JSON.
     Query params:

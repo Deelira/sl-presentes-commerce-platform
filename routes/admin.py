@@ -24,6 +24,7 @@ from utils.helpers import slugify, save_upload
 from services.ai_product_service import ai_service
 from flask_wtf.csrf import CSRFProtect
 from datetime import datetime, timedelta
+from services.reservations import release_expired_reservations
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -44,6 +45,7 @@ def _guard():
 
 @admin_bp.route("/")
 def dashboard():
+    release_expired_reservations()
     from datetime import datetime, timedelta
 
     # Período padrão
@@ -641,6 +643,7 @@ def supplier_delete(sid):
 @login_required
 def orders():
     """Lista de pedidos com estatísticas e paginação"""
+    release_expired_reservations()
     if not current_user.is_admin and not current_user.is_staff:
         flash("Acesso negado.", "danger")
         return redirect(url_for("admin.dashboard"))
@@ -693,7 +696,21 @@ def order_detail(oid):
     order = _get_or_404(Order, oid)
     form = OrderUpdateForm(obj=order)
     if form.validate_on_submit():
-        order.status = form.status.data.lower() if form.status.data else order.status
+        new_status = form.status.data.lower() if form.status.data else order.status
+        if new_status == "cancelado" and order.status != "cancelado":
+            for item in order.items:
+                product = db.session.get(Product, item.product_id)
+                if product:
+                    product.stock += item.quantity
+        elif order.status == "cancelado" and new_status != "cancelado":
+            for item in order.items:
+                product = db.session.get(Product, item.product_id)
+                if not product or product.stock < item.quantity:
+                    flash("Sem estoque para reativar este pedido.", "danger")
+                    return redirect(url_for("admin.order_detail", oid=order.id))
+            for item in order.items:
+                db.session.get(Product, item.product_id).stock -= item.quantity
+        order.status = new_status
         order.tracking_code = form.tracking_code.data
         order.payment_note = form.payment_note.data
         db.session.commit()

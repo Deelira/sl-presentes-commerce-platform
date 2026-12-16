@@ -216,19 +216,14 @@ def create_app(config_class=Config):
     with app.app_context():
         db.create_all()
         _bootstrap_admin_user()
-        # Importação única opcional para hospedagens sem terminal.
-        # Ative IMPORT_CATALOGO_ON_START=true, faça deploy, confira a loja
-        # e desligue a variável em seguida.
-        if os.environ.get("IMPORT_CATALOGO_ON_START", "false").lower() == "true":
-            from import_catalogo import import_catalog
-
-            result = import_catalog(
-                reset_stock=os.environ.get(
-                    "IMPORT_CATALOGO_RESET_STOCK", "false"
-                ).lower()
-                == "true"
-            )
-            logger.info("Importação de catálogo na inicialização: %s", result)
+        # Pedidos de visitante: user_id/cpf deixam de ser obrigatórios.
+        # No Postgres existente, create_all não altera colunas; ajuste leve.
+        if db.engine.dialect.name == "postgresql":
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE orders ALTER COLUMN user_id DROP NOT NULL"))
+                conn.execute(text("ALTER TABLE orders ALTER COLUMN cpf DROP NOT NULL"))
+        # Catálogo: importar com python import_catalogo.py.
+        # No Render Free, executar uma vez pelo Build Command e reverter depois.
 
     return app
 

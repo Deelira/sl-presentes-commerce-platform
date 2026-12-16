@@ -1,9 +1,13 @@
+from datetime import datetime
+from secrets import token_hex
 from urllib.parse import quote
 
 from flask import Blueprint, current_app, render_template, redirect, url_for, request, flash, jsonify, session
 from services import cart as cart_service
 from models import db
+from models.order import Order, OrderItem
 from models.product import Product
+from services.reservations import release_expired_reservations
 
 cart_bp = Blueprint("cart", __name__)
 
@@ -42,7 +46,7 @@ def _desconto(total):
 
 @cart_bp.route("/")
 def view():
-    # 🔥 Sincroniza carrinho com banco antes de mostrar
+    release_expired_reservations()
     cart_service.sync_with_database()
 
     items = cart_service.items()
@@ -63,6 +67,7 @@ def view():
 
 @cart_bp.route("/add/<int:product_id>", methods=["POST"])
 def add(product_id):
+    release_expired_reservations()
     qty = int(request.form.get("qty", 1))
 
     if qty <= 0:
@@ -74,105 +79,53 @@ def add(product_id):
         flash("Produto não encontrado.", "danger")
         return redirect(request.referrer or url_for("shop.home"))
 
-    # O estoque exibido já é o disponível: só entra no carrinho o que
-    # ainda não foi reservado por ninguém.
-    if product.stock <= 0:
+    if not product.is_active or product.stock <= 0:
         flash(
             f"'{product.name}' está ESGOTADO e não pode ser adicionado ao carrinho.",
             "danger",
         )
         return redirect(request.referrer or url_for("shop.products"))
 
-    # Verifica se a quantidade adicional cabe no estoque restante
-    if qty > product.stock:
+    ja_no_carrinho = cart_service.get_quantity(product_id)
+    if ja_no_carrinho + qty > product.stock:
         flash(
-            f"⚠️ Você tentou adicionar {qty}x '{product.name}', mas só temos {product.stock} unidade(s) em estoque.",
+            f"⚠️ Só temos {product.stock} unidade(s) de '{product.name}' em estoque.",
             "warning",
         )
         return redirect(
             request.referrer or url_for("shop.product_detail", slug=product.slug)
         )
 
-    # Reserva as unidades no estoque antes de colocar no carrinho
-    product.stock -= qty
-    try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        flash("Não foi possível reservar o estoque. Tente novamente.", "danger")
-        return redirect(
-            request.referrer or url_for("shop.product_detail", slug=product.slug)
-        )
-
+    # Carrinho não reserva: a reserva de 2h só nasce ao fechar no WhatsApp.
     cart_service.add(product_id, qty)
-    # Máximo que o cliente pode ter = restante + o total já reservado no carrinho
-    cart_service.update_stock_info(
-        product_id, product.stock + cart_service.get_quantity(product_id)
-    )
+    cart_service.update_stock_info(product_id, product.stock)
 
     # Mensagem informativa
-    if product.stock == 0:
-        flash(
-            f"✅ {qty}x '{product.name}' adicionado! Você garantiu a(s) última(s) unidade(s).",
-            "success",
-        )
-    else:
-        flash(f"✅ {qty}x '{product.name}' adicionado ao carrinho!", "success")
+    flash(f"✅ {qty}x '{product.name}' adicionado ao carrinho!", "success")
 
     return redirect(request.referrer or url_for("cart.view"))
 
 
 @cart_bp.route("/update/<int:product_id>", methods=["POST"])
 def update(product_id):
+    release_expired_reservations()
     qty = int(request.form.get("qty", 1))
-
     product = db.session.get(Product, product_id)
     if not product:
         flash("Produto não encontrado.", "danger")
         return redirect(url_for("cart.view"))
-
-    current_qty = cart_service.get_quantity(product_id)
-    if current_qty == 0:
+    if cart_service.get_quantity(product_id) == 0:
         flash("Produto não está no carrinho.", "warning")
         return redirect(url_for("cart.view"))
-
     if qty <= 0:
-        # Remove do carrinho e devolve a reserva ao estoque
-        product.stock += current_qty
-        try:
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
-            flash("Não foi possível atualizar a reserva. Tente novamente.", "danger")
-            return redirect(url_for("cart.view"))
         cart_service.remove(product_id)
         flash(f"'{product.name}' removido do carrinho.", "info")
         return redirect(url_for("cart.view"))
-
-    # Ajusta a reserva pela diferença entre a quantidade nova e a atual
-    delta = qty - current_qty
-    if delta > 0:
-        if delta > product.stock:
-            flash(
-                f"⚠️ Só é possível adicionar mais {product.stock} unidade(s) de '{product.name}'.",
-                "warning",
-            )
-            return redirect(url_for("cart.view"))
-        product.stock -= delta
-    elif delta < 0:
-        product.stock += -delta
-
-    if delta != 0:
-        try:
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
-            flash("Não foi possível atualizar a reserva. Tente novamente.", "danger")
-            return redirect(url_for("cart.view"))
-        # Máximo que o cliente pode ter = restante + o total reservado
-        cart_service.update_stock_info(product_id, product.stock + qty)
-
+    if qty > product.stock:
+        flash(f"⚠️ Só temos {product.stock} unidade(s) de '{product.name}'.", "warning")
+        return redirect(url_for("cart.view"))
     cart_service.update(product_id, qty)
+    cart_service.update_stock_info(product_id, product.stock)
     flash("✅ Carrinho atualizado!", "success")
     return redirect(url_for("cart.view"))
 
@@ -180,16 +133,6 @@ def update(product_id):
 @cart_bp.route("/remove/<int:product_id>", methods=["POST"])
 def remove(product_id):
     product = db.session.get(Product, product_id)
-    qty = cart_service.get_quantity(product_id)
-    if product and qty > 0:
-        # Devolve a reserva ao estoque
-        product.stock += qty
-        try:
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
-            flash("Não foi possível devolver a reserva. Tente novamente.", "danger")
-            return redirect(url_for("cart.view"))
     cart_service.remove(product_id)
     if product:
         flash(f"'{product.name}' removido do carrinho.", "info")
@@ -198,17 +141,6 @@ def remove(product_id):
 
 @cart_bp.route("/clear", methods=["POST"])
 def clear():
-    """Limpa todo o carrinho e devolve as reservas ao estoque"""
-    for item in cart_service.items():
-        product = db.session.get(Product, item["id"])
-        if product:
-            product.stock += item["qty"]
-    try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        flash("Não foi possível esvaziar o carrinho. Tente novamente.", "danger")
-        return redirect(url_for("cart.view"))
     cart_service.clear()
     flash("Carrinho esvaziado com sucesso.", "info")
     return redirect(url_for("cart.view"))
@@ -217,7 +149,7 @@ def clear():
 @cart_bp.route("/check-stock", methods=["GET"])
 def check_stock():
     """Verifica se todos os itens no carrinho têm estoque disponível"""
-    # Sincroniza antes de verificar
+    release_expired_reservations()
     cart_service.sync_with_database()
 
     items = cart_service.items()
@@ -237,9 +169,7 @@ def check_stock():
             )
             continue
 
-        # O estoque já vem descontado da reserva deste carrinho: o
-        # disponível para o cliente é o restante + o que ele já reservou.
-        available = product.stock + item.get("qty", 0)
+        available = product.stock
         if item.get("qty", 0) > available:
             stock_issues.append(
                 {
@@ -289,72 +219,103 @@ def cupom():
     return redirect(url_for("cart.view"))
 
 
-@cart_bp.route("/whatsapp", methods=["GET", "POST"])
+@cart_bp.route("/whatsapp", methods=["POST"])
 def whatsapp():
-    """Monta o pedido e redireciona para o WhatsApp da loja. Não exige login."""
-    # Sincroniza com o banco e verifica o estoque antes de montar a mensagem
-    cart_service.sync_with_database()
+    """Cria pedido de visitante, reserva por 2h e abre o WhatsApp.
 
+    Sem conta: nome/telefone chegam pela conversa do WhatsApp. O estoque
+    só é baixado aqui; se a loja não confirmar em 2h, a reserva expira e
+    o produto volta (release_expired_reservations).
+    """
+    release_expired_reservations()
+    cart_service.sync_with_database()
     items = cart_service.items()
     if not items:
-        flash("Seu carrinho está vazio.", "warning")
+        flash("Seu carrinho está vazio ou os itens esgotaram.", "warning")
         return redirect(url_for("cart.view"))
 
-    stock_issues = []
+    presente = {
+        "kit": (request.form.get("kit") or "").strip(),
+        "cartao_para": (request.form.get("cartao_para") or "").strip(),
+        "cartao_de": (request.form.get("cartao_de") or "").strip(),
+        "cartao_mensagem": (request.form.get("cartao_mensagem") or "").strip(),
+    }
+    session["presente"] = presente
+    session.modified = True
+
+    # Trava as linhas dos produtos para duas clientes não reservarem a
+    # mesma unidade ao mesmo tempo (Postgres; no SQLite é ignorado).
+    products = {}
     for item in items:
-        product = db.session.get(Product, item["id"])
-        if not product:
-            stock_issues.append(
-                f"'{item.get('name', 'Produto desconhecido')}' não foi encontrado."
+        product = (
+            Product.query.filter_by(id=item["id"]).with_for_update().first()
+        )
+        if not product or not product.is_active or item["qty"] > product.stock:
+            db.session.rollback()
+            flash(
+                f"⚠️ '{item['name']}' não tem estoque suficiente agora.",
+                "warning",
             )
-            continue
-        # O estoque já vem descontado da reserva deste carrinho: o
-        # disponível para o cliente é o restante + o que ele já reservou.
-        available = product.stock + item.get("qty", 0)
-        if item.get("qty", 0) > available:
-            stock_issues.append(
-                f"'{product.name}' só tem {available} unidade(s) em estoque."
-            )
+            return redirect(url_for("cart.view"))
+        products[item["id"]] = product
 
-    if stock_issues:
-        for issue in stock_issues:
-            flash(f"⚠️ {issue}", "warning")
-        return redirect(url_for("cart.view"))
-
-    # O estoque permanece descontado: as unidades já foram reservadas ao
-    # entrar no carrinho, e o pedido foi feito. O carrinho é mantido para
-    # o cliente poder reenviar o pedido, se precisar.
-    total = cart_service.total()
+    total = round(
+        sum(float(products[i["id"]].price) * i["qty"] for i in items), 2
+    )
     desconto = _desconto(total)
     total_final = round(total - desconto, 2)
+    code = f"SLP-{datetime.utcnow():%y%m%d}-{token_hex(3).upper()}"
 
-    # Kit presenteável + cartão de mensagem (formulário do carrinho).
-    # Guardado na sessão para a recuperação do carrinho manter a escolha.
-    presente = session.get("presente", {})
-    if request.method == "POST":
-        presente = {
-            "kit": (request.form.get("kit") or "").strip(),
-            "cartao_para": (request.form.get("cartao_para") or "").strip(),
-            "cartao_de": (request.form.get("cartao_de") or "").strip(),
-            "cartao_mensagem": (request.form.get("cartao_mensagem") or "").strip(),
-        }
-        session["presente"] = presente
-        session.modified = True
-
-    lines = ["Olá! Quero fazer um pedido na SL Presents:", ""]
+    order = Order(
+        code=code,
+        user_id=None,
+        status="pendente",
+        total=total_final,
+        customer_name="Cliente WhatsApp",
+        cpf=None,
+        payment_method="WhatsApp",
+        payment_note="Reserva de 2 horas aguardando confirmação no WhatsApp.",
+    )
+    db.session.add(order)
     for item in items:
-        subtotal = item["price"] * item["qty"]
+        product = products[item["id"]]
+        product.stock -= item["qty"]
+        db.session.add(
+            OrderItem(
+                order=order,
+                product_id=product.id,
+                product_name=product.name,
+                sku=product.sku,
+                unit_price=float(product.price),
+                supplier_price=float(product.supplier_price or 0),
+                quantity=item["qty"],
+            )
+        )
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        flash("Não foi possível reservar seu pedido. Tente novamente.", "danger")
+        return redirect(url_for("cart.view"))
+
+    lines = [
+        "Olá! Quero fazer um pedido na SL Presentes:",
+        f"Pedido: {code}",
+        "",
+    ]
+    for item in items:
+        product = products[item["id"]]
+        price = float(product.price)
         lines.append(
-            f"• {item['qty']}x {item['name']} — {_brl(item['price'])} cada "
-            f"(subtotal {_brl(subtotal)})"
+            f"• {item['qty']}x {product.name} — {_brl(price)} cada "
+            f"(subtotal {_brl(price * item['qty'])})"
         )
     lines.append("")
     lines.append(f"Subtotal: {_brl(total)}")
     if desconto > 0:
-        lines.append(
-            f"Cupom {session.get('cupom', '')}: − {_brl(desconto)}"
-        )
+        lines.append(f"Cupom {session.get('cupom', '')}: − {_brl(desconto)}")
     lines.append(f"Total: {_brl(total_final)}")
+    lines.append("Reserva válida por 2 horas, aguardando confirmação da loja.")
     if presente.get("kit"):
         lines.append("")
         lines.append(
@@ -370,7 +331,9 @@ def whatsapp():
         if presente.get("cartao_de"):
             lines.append(f"De: {presente['cartao_de']}")
 
+    # Pedido criado: limpa o carrinho para não duplicar a reserva.
+    cart_service.clear()
+    session.pop("cupom", None)
     message = "\n".join(lines)
     number = current_app.config.get("STORE_WHATSAPP_NUMBER", "")
-    url = f"https://wa.me/{number}?text={quote(message)}"
-    return redirect(url)
+    return redirect(f"https://wa.me/{number}?text={quote(message)}")

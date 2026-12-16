@@ -12,13 +12,13 @@ class Order(db.Model):
     __tablename__ = "orders"
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(20), unique=True, nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
     status = db.Column(db.String(20), default="pendente", nullable=False)
     total = db.Column(db.Float, nullable=False, default=0.0)
 
     # Dados do cliente
     customer_name = db.Column(db.String(120))
-    cpf = db.Column(db.String(14), nullable=False)
+    cpf = db.Column(db.String(14), nullable=True)
     phone = db.Column(db.String(40))
     
     # Endereço

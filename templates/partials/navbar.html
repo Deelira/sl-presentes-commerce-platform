@@ -22,25 +22,9 @@
 
       <!-- Ações do usuário -->
       <div class="user-actions-top">
-        {% if current_user.is_authenticated %}
-        <div class="dropdown">
-          <button class="user-btn" data-bs-toggle="dropdown">
-            👤 {{ current_user.name or current_user.email.split('@')[0] }}
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{{ url_for('account.index') }}">Minha conta</a></li>
-            {% if current_user.is_admin %}
-            <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin</a></li>
-            {% endif %}
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Sair</a></li>
-          </ul>
-        </div>
-        {% else %}
-        <a class="btn-link" href="{{ url_for('auth.login') }}">Entrar</a>
-        <a class="btn-neon-small" href="{{ url_for('auth.register') }}">Criar conta</a>
+        {% if current_user.is_authenticated and current_user.is_admin %}
+        <a class="btn-link" href="{{ url_for('admin.dashboard') }}">Admin</a>
+        <a class="btn-link" href="{{ url_for('auth.logout') }}">Sair</a>
         {% endif %}
         <!-- Carrinho -->
         <a class="cart-btn" href="{{ url_for('cart.view') }}">
@@ -78,18 +62,6 @@
       </li>
       {% endfor %}
 
-      <!-- ESPAÇADOR FLEX -->
-      <li class="flex-spacer"></li>
-
-      <!-- LINK MEUS PEDIDOS -->
-      {% if current_user.is_authenticated %}
-      <li>
-        <a href="{{ url_for('account.index') }}"
-          class="orders-link {% if request.endpoint and request.endpoint.startswith('account.') %}active-category{% endif %}">
-          📋 Pedidos
-        </a>
-      </li>
-      {% endif %}
     </ul>
   </div>
 </nav>
