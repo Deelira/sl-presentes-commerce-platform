@@ -108,24 +108,24 @@ def get_quantity(product_id):
 def sync_with_database():
     """Sincroniza carrinho com banco de dados (atualiza preços e estoque).
 
-    O estoque do produto já vem descontado das reservas deste carrinho:
-    o disponível para o cliente é `product.stock + item["qty"]`.
-    Só remove itens de produtos que não existem mais — um produto com
-    estoque zerado pode estar apenas reservado neste carrinho.
+    O carrinho não reserva estoque. A reserva só acontece ao fechar o
+    pedido no WhatsApp; aqui itens esgotados saem e quantidades são
+    limitadas ao estoque disponível.
     """
     cart = _cart()
     modified = False
 
     for pid, item in list(cart.items()):
         product = db.session.get(Product, int(pid))
-        if not product:
-            # Produto não existe mais: a reserva some junto com ele.
+        if not product or product.stock <= 0 or not product.is_active:
             cart.pop(pid)
             modified = True
             continue
 
-        # Disponível para este carrinho = estoque atual + o que já está reservado nele.
-        available = product.stock + item["qty"]
+        available = product.stock
+        if item["qty"] > available:
+            item["qty"] = available
+            modified = True
 
         # Atualiza informações do produto
         if item.get("price") != float(product.price):

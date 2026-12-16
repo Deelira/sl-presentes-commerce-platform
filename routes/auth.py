@@ -49,51 +49,23 @@ def _consume_reset_token(token):
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("shop.home"))
+        return redirect(url_for("admin.dashboard" if current_user.is_admin else "shop.home"))
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(email=form.email.data.lower().strip()).first()
-        if user and user.check_password(form.password.data) and user.is_active_flag:
+        if user and user.check_password(form.password.data) and user.is_active_flag and user.is_admin:
             login_user(user, remember=form.remember.data)
             flash("Bem-vindo de volta!", "success")
-            next_url = request.args.get("next")
-            if user.is_admin and not next_url:
-                return redirect(url_for("admin.dashboard"))
-            return redirect(next_url or url_for("shop.home"))
+            return redirect(url_for("admin.dashboard"))
         flash("Credenciais inválidas.", "danger")
     return render_template("auth/login.html", form=form)
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    form = RegisterForm()
-    if form.validate_on_submit():
-        email = form.email.data.lower().strip()
-
-        # Verifica se email já existe
-        if User.query.filter_by(email=email).first():
-            flash("Email já cadastrado.", "warning")
-        else:
-            # Limpa o CPF
-            cpf_limpo = limpar_cpf(form.cpf.data)
-
-            # Verifica se CPF já existe
-            if User.query.filter_by(cpf=cpf_limpo).first():
-                flash("CPF já cadastrado.", "warning")
-            else:
-                u = User(
-                    name=form.name.data.strip(),
-                    email=email,
-                    phone=form.phone.data,
-                    cpf=cpf_limpo,  # Adiciona o CPF
-                )
-                u.set_password(form.password.data)
-                db.session.add(u)
-                db.session.commit()
-                login_user(u)
-                flash("Conta criada com sucesso!", "success")
-                return redirect(url_for("shop.home"))
-    return render_template("auth/register.html", form=form)
+    """Loja sem conta de cliente: compra é pelo carrinho + WhatsApp."""
+    flash("Não precisa criar conta: monte o carrinho e finalize pelo WhatsApp.", "info")
+    return redirect(url_for("shop.products"))
 
 
 @auth_bp.route("/logout")
@@ -117,7 +89,7 @@ def forgot():
         email = form.email.data.lower().strip()
         user = User.query.filter_by(email=email).first()
 
-        if user:
+        if user and user.is_admin:
             # Salva o email na sessão para próxima etapa
             session["reset_email"] = email
             # Redireciona para verificação de CPF
