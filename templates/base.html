@@ -59,13 +59,6 @@
     window.addEventListener('resize', ajustarNavbar);
   </script>
 
-  <script>
-    document.querySelectorAll('.card-neo .img-wrap img').forEach(function (img) {
-      function fallback() { img.closest('.img-wrap').classList.add('img-failed'); img.remove(); }
-      img.addEventListener('error', fallback);
-      if (img.complete && img.naturalWidth === 0 && img.src) fallback();
-    });
-  </script>
 </body>
 
 </html>

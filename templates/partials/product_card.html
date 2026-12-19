@@ -2,16 +2,10 @@
   <a href="{{ url_for('shop.product_detail', slug=p.slug) }}"
     class="card-neo d-block {% if p.stock <= 0 %}out-of-stock{% endif %}">
     <div class="img-wrap" style="position: relative;">
-      {% if p.image_url and 'natal-encomenda.svg' in p.image_url %}
-      <div class="christmas-photo-soon christmas-photo-soon--{{ p.id % 4 }}" role="img" aria-label="Foto do produto em breve">
-        <span class="christmas-photo-soon__monogram">SL</span>
-        <span class="christmas-photo-soon__label">Coleção de Natal</span>
-        <span class="christmas-photo-soon__soon">Foto em breve</span>
-      </div>
-      {% elif p.image_url %}
-      <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.closest('.img-wrap').classList.add('img-failed');this.remove()">
+      {% if p.image_url %}
+      <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
       {% else %}
-      <div class="placeholder-img">SL</div>
+      <div class="placeholder-img">⚡</div>
       {% endif %}
 
       <!-- 🔥 BADGE DE ESGOTADO (adicionado) -->

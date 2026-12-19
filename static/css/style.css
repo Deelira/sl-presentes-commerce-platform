@@ -2295,8 +2295,6 @@ body:has(.christmas-catalog) .navbar-bottom {
   background: rgba(7, 33, 23, .96);
   border-bottom: 1px solid rgba(201, 164, 92, .18);
 }
-body:has(.christmas-hero) .logo,
-body:has(.christmas-catalog) .logo { color: var(--cream); letter-spacing: .14em; }
 body:has(.christmas-hero) .categories-list li a.active-category,
 body:has(.christmas-catalog) .categories-list li a.active-category {
   background: linear-gradient(135deg, #e9cf8f, #c9a45c);
@@ -2488,73 +2486,13 @@ body:has(.christmas-catalog) .cart-count { background: var(--gold); color: #1725
   color: #1b2a1e !important; border-color: var(--gold) !important;
 }
 
-/* Cards da coleção: moldura fina, passe-partout creme e tipografia calma. */
-.christmas-catalog .card-neo {
-  position: relative; border-radius: 20px;
-  background: linear-gradient(165deg, #10251b 0%, #0a1711 62%, #07110c 100%);
-  border: 1px solid rgba(201,164,92,.34);
-  box-shadow: 0 18px 44px rgba(0,0,0,.28);
-}
-.christmas-catalog .card-neo::after {
-  content: ""; position: absolute; inset: 7px; z-index: 3; pointer-events: none;
-  border: 1px solid rgba(233,207,143,.13); border-radius: 15px;
-}
-.christmas-catalog .card-neo:hover {
-  transform: translateY(-6px); border-color: rgba(233,207,143,.78);
-  box-shadow: 0 26px 58px rgba(0,0,0,.42), 0 0 0 1px rgba(233,207,143,.12);
-}
-.christmas-catalog .card-neo .img-wrap {
-  margin: .72rem .72rem 0; padding: .55rem; border-radius: 15px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255,255,255,.9), transparent 58%),
-    linear-gradient(160deg, #fbf4e2, #eadfc4);
-  box-shadow: inset 0 0 0 1px rgba(138,106,47,.24);
-}
-.christmas-catalog .card-neo .img-wrap img {
-  border-radius: 11px; object-fit: contain; mix-blend-mode: multiply;
-}
-.christmas-catalog .card-neo:hover .img-wrap img { transform: scale(1.025); }
-.christmas-catalog .card-neo .body { padding: 1.15rem 1.25rem 1.3rem; }
-.christmas-catalog .card-neo .title {
-  color: var(--cream); font-family: var(--serif);
-  font-size: 1.22rem; font-weight: 600; line-height: 1.18; letter-spacing: .005em;
-}
-.christmas-catalog .card-neo .price {
-  color: var(--champagne); font-family: var(--serif);
-  font-size: 1.48rem; font-weight: 600; letter-spacing: .01em;
-}
-.christmas-catalog .card-neo .btn-outline-neon {
-  color: var(--cream); border-color: rgba(201,164,92,.62);
-  background: rgba(201,164,92,.07); border-radius: 999px;
-  font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
-}
-.christmas-catalog .card-neo .btn-outline-neon:hover {
-  color: #1b2a1e; background: linear-gradient(135deg, #e9cf8f, #c9a45c);
-  border-color: var(--champagne);
-}
-
-/* Selo de encomenda: etiqueta de boutique, não adesivo promocional. */
+/* Cards: padrão original da loja (desenho de Alisson), sem redesenho natalino. */
 .encomenda-badge {
-  position: absolute; top: 18px; right: 18px; z-index: 10;
-  padding: .42rem .72rem .38rem; border-radius: 999px;
-  background: rgba(4,20,13,.88); color: var(--champagne);
-  border: 1px solid rgba(233,207,143,.72);
-  box-shadow: 0 10px 24px rgba(0,0,0,.28), inset 0 0 0 1px rgba(247,239,221,.08);
-  backdrop-filter: blur(8px);
-  font-size: .62rem; font-weight: 800; letter-spacing: .22em; text-indent: .22em;
+  position: absolute; top: 10px; right: 10px; z-index: 10;
+  background: rgba(20,83,45,.94); color: #fff; border: 1px solid rgba(212,175,55,.65);
+  padding: .3rem .7rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .08em;
 }
-.badge-encomenda, .encomenda-note {
-  color: #b9d6c2; font-size: .78rem; font-weight: 600; line-height: 1.45;
-}
-.christmas-catalog .encomenda-note {
-  color: rgba(217,210,189,.82); font-size: .72rem; font-weight: 500;
-  letter-spacing: .025em;
-}
-.christmas-placeholder {
-  background: radial-gradient(circle at 50% 32%, #17452f, #05170f 72%) !important;
-  color: var(--champagne) !important; border: 1px solid rgba(201,164,92,.42);
-}
-
+.badge-encomenda, .encomenda-note { color: #7ee2ae; font-weight: 600; }
 .pix-qr { background: #fff; padding: 12px; border-radius: 16px; max-width: 100%; height: auto; }
 
 @media (max-width: 991px) {
@@ -2593,16 +2531,9 @@ body:has(.christmas-catalog) .cart-count { background: var(--gold); color: #1725
       linear-gradient(180deg, rgba(3,17,11,.94), rgba(4,24,15,.8) 54%, rgba(4,24,15,.38)),
       linear-gradient(90deg, rgba(3,17,11,.68), transparent 82%);
   }
-  .christmas-catalog .card-neo .img-wrap { margin: .45rem .45rem 0; padding: .35rem; }
-  .christmas-catalog .card-neo .body { padding: .95rem; }
-  .christmas-catalog .card-neo .title { font-size: 1.05rem; }
-  .christmas-catalog .card-neo .price { font-size: 1.22rem; }
-  .encomenda-badge { top: 12px; right: 12px; padding: .34rem .55rem .3rem; font-size: .54rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .christmas-snow { animation: none; opacity: .32; }
-  .christmas-catalog .card-neo,
-  .christmas-catalog .card-neo .img-wrap img { transition: none; }
 }
 
 /* Correções do diagnóstico visual: paleta única, placeholders discretos,
@@ -2651,63 +2582,6 @@ body:has(.christmas-catalog) footer {
   background: #04140d !important; border-top: 1px solid rgba(201,164,92,.24) !important;
   color: var(--cream-dim) !important;
 }
-/* Cards da home recebem o mesmo acabamento da coleção. */
-body:has(.christmas-hero) .card-neo {
-  position: relative; border-radius: 20px;
-  background: linear-gradient(165deg, #10251b, #07110c);
-  border: 1px solid rgba(201,164,92,.32); box-shadow: 0 18px 44px rgba(0,0,0,.28);
-}
-body:has(.christmas-hero) .card-neo:hover { border-color: rgba(233,207,143,.75); }
-body:has(.christmas-hero) .card-neo .img-wrap {
-  margin: .72rem .72rem 0; padding: .55rem; border-radius: 15px;
-  background: linear-gradient(160deg, #fbf4e2, #eadfc4);
-  box-shadow: inset 0 0 0 1px rgba(138,106,47,.24);
-}
-body:has(.christmas-hero) .card-neo .img-wrap img {
-  border-radius: 11px; object-fit: contain; mix-blend-mode: multiply;
-}
-body:has(.christmas-hero) .card-neo .title {
-  color: var(--cream); font-family: var(--serif); font-size: 1.2rem; font-weight: 600;
-}
-body:has(.christmas-hero) .card-neo .price {
-  color: var(--champagne); font-family: var(--serif); font-size: 1.45rem; font-weight: 600;
-}
-body:has(.christmas-hero) .card-neo .btn-outline-neon {
-  color: var(--cream); border-color: rgba(201,164,92,.62); border-radius: 999px;
-  font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
-}
-/* Placeholder de foto: quatro recortes editoriais, sempre rotulado. */
-.christmas-photo-soon {
-  position: relative; width: 100%; height: 100%; min-height: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: .28rem; overflow: hidden; border-radius: 11px; text-align: center;
-  color: var(--cream); isolation: isolate;
-  background-image: linear-gradient(rgba(4,20,13,.58), rgba(4,20,13,.72)), url("../images/natal-premium-hero.svg");
-  background-size: cover;
-}
-.christmas-photo-soon::after {
-  content: ""; position: absolute; inset: 9px; border: 1px solid rgba(233,207,143,.42);
-  border-radius: 8px; pointer-events: none;
-}
-.christmas-photo-soon--0 { background-position: 72% 72%; }
-.christmas-photo-soon--1 { background-position: 88% 38%; }
-.christmas-photo-soon--2 { background-position: 42% 88%; }
-.christmas-photo-soon--3 { background-position: 96% 82%; }
-.christmas-photo-soon__monogram {
-  font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); line-height: 1;
-  color: var(--champagne); letter-spacing: .12em; text-indent: .12em;
-}
-.christmas-photo-soon__label {
-  font-size: .58rem; font-weight: 800; letter-spacing: .28em; text-indent: .28em;
-  text-transform: uppercase; color: rgba(247,239,221,.9);
-}
-.christmas-photo-soon__soon {
-  font-family: var(--serif); font-style: italic; font-size: .95rem; color: rgba(247,239,221,.76);
-}
-.christmas-catalog .encomenda-note, body:has(.christmas-hero) .encomenda-note {
-  font-size: .68rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
-  color: rgba(185,214,194,.86);
-}
 /* Filtros em trilho rolável: não empurram a vitrine no mobile. */
 .christmas-catalog [aria-label="Buscar por ocasião"] {
   flex-wrap: nowrap !important; justify-content: flex-start !important;
@@ -2723,7 +2597,6 @@ body:has(.christmas-hero) .card-neo .btn-outline-neon {
   .navbar-top-content {
     display: grid; grid-template-columns: auto 1fr auto; gap: .65rem;
   }
-  .logo { font-size: 1.08rem; letter-spacing: .08em; }
   .search-form-top { min-width: 0; max-width: none; }
   .search-wrapper-top input { min-height: 40px; padding: .55rem .8rem .55rem 2.35rem; font-size: .82rem; }
   .search-icon-top { left: 12px; }
@@ -2741,10 +2614,8 @@ body:has(.christmas-hero) .card-neo .btn-outline-neon {
   .christmas-catalog .catalog-toolbar { align-items: stretch !important; }
   .christmas-catalog .sort-selector { width: 100%; display: flex; align-items: center; gap: .5rem; }
   .christmas-catalog .sort-selector select { flex: 1; width: auto !important; }
-  body:has(.christmas-hero) .card-neo .img-wrap { margin: .45rem .45rem 0; padding: .35rem; }
 }
 @media (max-width: 420px) {
-  .logo { max-width: 4.6rem; overflow: hidden; text-overflow: ellipsis; }
   .cart-btn { font-size: 0; }
   .cart-btn .nav-icon { width: 1.2rem; height: 1.2rem; }
   .cart-count { font-size: .68rem; }
@@ -2756,17 +2627,19 @@ body:has(.christmas-hero) .card-neo .btn-outline-neon {
 }
 .christmas-catalog .row.g-3,
 body:has(.christmas-hero) .section .row.g-3 {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem;
+  margin: 0; width: 100%;
 }
-.christmas-catalog .row.g-3 > *, body:has(.christmas-hero) .section .row.g-3 > * { min-width: 0; }
-.card-neo .img-wrap.img-failed {
-  background-image: linear-gradient(rgba(4,20,13,.58), rgba(4,20,13,.72)), url("../images/natal-premium-hero.svg") !important;
-  background-size: cover !important; background-position: 78% 72% !important;
+/* Os filhos carregam col-6/col-md-4/col-lg-3 do Bootstrap (width em %).
+   Dentro da grade própria, essa largura percentual incidiria sobre a
+   célula e colapsaria o card; aqui a célula manda. */
+.christmas-catalog .row.g-3 > *, body:has(.christmas-hero) .section .row.g-3 > * {
+  min-width: 0; width: auto; max-width: none; padding: 0; margin: 0;
 }
-.card-neo .img-wrap.img-failed::before {
-  content: "SL\A COLEÇÃO DE NATAL\A Foto em breve";
-  white-space: pre-line; text-align: center; color: var(--champagne);
-  font-family: var(--serif); font-size: 1.55rem; line-height: 1.45; letter-spacing: .12em;
+@media (max-width: 1199px) {
+  .christmas-catalog .row.g-3, body:has(.christmas-hero) .section .row.g-3 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem;
+  }
 }
 @media (max-width: 991px) {
   .christmas-catalog .row.g-3, body:has(.christmas-hero) .section .row.g-3 {
@@ -2779,7 +2652,7 @@ body:has(.christmas-hero) .section .row.g-3 {
     grid-template-areas: "logo actions" "search search";
     row-gap: .55rem;
   }
-  .logo { grid-area: logo; max-width: none; overflow: visible; font-size: 1rem; letter-spacing: .1em; }
+  .logo { grid-area: logo; }
   .user-actions-top { grid-area: actions; justify-self: end; }
   .search-form-top { grid-area: search; order: unset; width: 100%; }
   .christmas-catalog .row.g-3, body:has(.christmas-hero) .section .row.g-3 {
@@ -2800,13 +2673,4 @@ body:has(.christmas-hero) .search-wrapper-top input:focus,
 body:has(.christmas-catalog) .search-wrapper-top input:focus {
   border-color: var(--champagne); box-shadow: 0 0 0 3px rgba(201,164,92,.16); background: rgba(247,239,221,.09);
 }
-.christmas-photo-soon--0 { background-size: 150%; background-position: 78% 82%; }
-.christmas-photo-soon--1 { background-size: 210%; background-position: 96% 42%; }
-.christmas-photo-soon--2 { background-size: 190%; background-position: 18% 96%; }
-.christmas-photo-soon--3 { background-size: 165%; background-position: 92% 96%; }
-.christmas-photo-soon--1 .christmas-photo-soon__monogram { font-size: clamp(2.6rem,5vw,4rem); }
-.christmas-photo-soon--2 { align-items: flex-start; padding-left: 12%; text-align: left; }
-.christmas-photo-soon--3 { justify-content: flex-end; padding-bottom: 14%; }
-.christmas-catalog .row.g-3 > *:nth-child(4n+2) .img-wrap.img-failed { background-position: 96% 42% !important; background-size: 210% !important; }
-.christmas-catalog .row.g-3 > *:nth-child(4n+3) .img-wrap.img-failed { background-position: 18% 96% !important; background-size: 190% !important; }
-.christmas-catalog .row.g-3 > *:nth-child(4n) .img-wrap.img-failed { background-position: 92% 96% !important; background-size: 165% !important; }
+.christmas-catalog .price-btn-wrapper, body:has(.christmas-hero) .price-btn-wrapper { flex-wrap: wrap; }
