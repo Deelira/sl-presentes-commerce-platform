@@ -133,3 +133,22 @@ def test_importacao_preserva_estoque_e_adiciona_55_encomendas(client):
     assert Product.query.filter_by(sku="SLP-001").one().stock == 0
     assert Product.query.filter_by(sku="SLP-011").one().is_active is False
     assert Product.query.filter_by(sku="SLP-018").one().is_active is False
+
+
+def test_grade_natal_nao_colapsa_com_colunas_bootstrap(client):
+    """Filhos da grade têm col-* (width %); a célula da grade deve mandar."""
+    css = client.get("/static/css/style.css").get_data(as_text=True)
+    assert ".christmas-catalog .row.g-3 > *" in css
+    assert "width: auto; max-width: none; padding: 0; margin: 0;" in css
+
+
+def test_logo_e_cards_originais_sem_redesenho_natalino(client):
+    css = client.get("/static/css/style.css").get_data(as_text=True)
+    # Logomarca oficial: gradiente original, sem override natalino.
+    assert "background: linear-gradient(135deg, #fff, var(--neon));" in css
+    assert "christmas-hero) .logo" not in css
+    assert "christmas-catalog) .logo" not in css
+    # Cards no padrão original: sem moldura/passe-partout/serifada natalina.
+    assert ".christmas-catalog .card-neo" not in css
+    assert "christmas-hero) .card-neo" not in css
+    assert "christmas-photo-soon" not in css
