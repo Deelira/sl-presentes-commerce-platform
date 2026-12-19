@@ -152,3 +152,17 @@ def test_logo_e_cards_originais_sem_redesenho_natalino(client):
     assert ".christmas-catalog .card-neo" not in css
     assert "christmas-hero) .card-neo" not in css
     assert "christmas-photo-soon" not in css
+
+
+def test_paleta_natalina_unificada_e_logomarca_no_hero():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    css = (root / "static/css/style.css").read_text(encoding="utf-8").lower()
+    for rosa in ("#ff69b4", "#d43f7a", "#ff9bd2", "#ffb8e0", "#ff6b8b"):
+        assert rosa not in css
+    assert "--bg: #071f18" in css
+    home = (root / "templates/shop/home.html").read_text(encoding="utf-8")
+    navbar = (root / "templates/partials/navbar.html").read_text(encoding="utf-8")
+    assert "sl-presentes-logo-natal.svg" in home
+    assert "sl-presentes-logo-natal.svg" in navbar

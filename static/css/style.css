@@ -2,31 +2,41 @@
    VARIÁVEIS GLOBAIS
    ============================================ */
 :root {
-  --bg: #0f0a0e;
-  --bg-2: #1a1217;
-  --surface: #231a20;
-  --surface-2: #2d2229;
-  --border: rgba(255, 105, 180, 0.15);
-  --border-light: rgba(255, 105, 180, 0.08);
-  --text: #f5f0f3;
-  --text-secondary: #c4b5bc;
-  --muted: #a5919b;
-  --neon: #ff69b4;
-  --neon-2: #d43f7a;
-  --accent: #ff9bd2;
-  --accent-soft: #ffb8e0;
-  --danger: #ff6b8b;
+  --bg: #071f18;
+  --bg-2: #0b2e24;
+  --surface: #0e3529;
+  --surface-2: #14402f;
+  --border: rgba(201, 164, 92, 0.15);
+  --border-light: rgba(201, 164, 92, 0.08);
+  --text: #fbf5e8;
+  --text-secondary: #e8dec6;
+  --muted: #b7c8b8;
+  --neon: #c9a45c;
+  --neon-2: #a9853f;
+  --accent: #ecd9a8;
+  --accent-soft: #f4e7c3;
+  --danger: #e0a458;
   --success: #5bc05b;
-  --warning: #e46f5f;
+  --warning: #d9b96f;
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 16px;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.3);
-  --shadow-neon: 0 4px 14px rgba(255, 105, 180, 0.15);
+  --shadow-neon: 0 4px 14px rgba(201, 164, 92, 0.15);
   --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+/* Bootstrap na mesma linha visual do Natal (sem azul/vermelho/rosa padrão). */
+.btn-danger, .bg-danger, .alert-danger {
+  background-color: #8a6a2f !important; border-color: #c9a45c !important; color: #fbf5e8 !important;
+}
+.text-danger { color: #e0a458 !important; }
+.btn-secondary, .bg-dark { background-color: #0e3529 !important; border-color: rgba(201,164,92,.4) !important; color: #fbf5e8 !important; }
+.bg-info, .alert-info { background-color: #14402f !important; border-color: rgba(201,164,92,.4) !important; color: #fbf5e8 !important; }
+.text-info { color: #ecd9a8 !important; }
+.alert-warning { background-color: #14402f !important; border-color: #c9a45c !important; color: #f7efdd !important; }
 
 /* ============================================
    RESET E BASE
@@ -261,7 +271,7 @@ small {
    NAVBAR SUPERIOR
    ============================================ */
 .navbar-top {
-  background: rgba(15, 10, 14, 0.98);
+  background: rgba(7, 31, 24, 0.98);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-light);
   padding: 1rem 0;
@@ -280,6 +290,9 @@ small {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
   font-size: 1.8rem;
   font-weight: 800;
   background: linear-gradient(135deg, #fff, var(--neon));
@@ -291,6 +304,11 @@ small {
   white-space: nowrap;
 }
 
+.logo-img {
+  height: 52px;
+  width: auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35));
+}
 .logo:hover {
   background: linear-gradient(135deg, var(--neon), var(--accent));
   -webkit-background-clip: text;
@@ -492,7 +510,7 @@ small {
    NAVBAR INFERIOR (CATEGORIAS)
    ============================================ */
 .navbar-bottom {
-  background: rgba(26, 11, 20, 0.95);
+  background: rgba(4, 20, 13, 0.95);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-light);
   position: fixed;
@@ -521,7 +539,7 @@ small {
 }
 
 .categories-toggle:hover {
-  background: rgba(255, 105, 180, 0.1);
+  background: rgba(201, 164, 92, 0.1);
 }
 
 .categories-toggle-icon {
@@ -560,7 +578,7 @@ small {
 
 .categories-list li a:hover {
   color: var(--neon);
-  background: rgba(255, 105, 180, 0.08);
+  background: rgba(201, 164, 92, 0.08);
 }
 
 .categories-list li a.active,
@@ -568,12 +586,12 @@ small {
   background: var(--neon);
   color: white !important;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(255, 105, 180, 0.3);
+  box-shadow: 0 2px 8px rgba(201, 164, 92, 0.3);
 }
 
 /* Link "Meus Pedidos" */
 .orders-link {
-  background: rgba(255, 105, 180, 0.1) !important;
+  background: rgba(201, 164, 92, 0.1) !important;
   border: 1px solid var(--neon);
   margin-left: auto;
 }
@@ -666,7 +684,7 @@ small {
 }
 
 .btn-outline-neon:hover {
-  background: rgba(255, 105, 180, 0.1);
+  background: rgba(201, 164, 92, 0.1);
   color: var(--neon);
   border-color: var(--neon-2);
 }
@@ -680,7 +698,7 @@ small {
 .btn-ghost:hover {
   color: var(--text);
   border-color: var(--neon);
-  background: rgba(255, 105, 180, 0.05);
+  background: rgba(201, 164, 92, 0.05);
 }
 
 .btn-outline-danger {
@@ -706,7 +724,7 @@ small {
 
 .btn-neon-small:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+  box-shadow: 0 4px 12px rgba(201, 164, 92, 0.3);
   color: white;
 }
 
@@ -740,7 +758,7 @@ small {
 .cart-btn {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 105, 180, 0.1);
+  background: rgba(201, 164, 92, 0.1);
   border: 1px solid var(--neon);
   color: var(--neon);
   padding: 0.5rem 1.2rem;
@@ -926,7 +944,7 @@ small {
   justify-content: center;
   color: var(--muted);
   font-size: 2rem;
-  background: linear-gradient(135deg, #2a1220, #1a0b14);
+  background: linear-gradient(135deg, #0b2e24, #071f18);
 }
 
 /* ============================================
@@ -943,7 +961,7 @@ small {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: rgba(255, 107, 139, 0.95);
+  background: rgba(224, 164, 88, 0.95);
   backdrop-filter: blur(4px);
   color: white;
   padding: 0.3rem 0.8rem;
@@ -958,7 +976,7 @@ small {
 
 .badge-stock {
   display: inline-block;
-  background: rgba(91, 192, 190, 0.2);
+  background: rgba(105, 185, 138, 0.2);
   color: var(--success);
   border: 1px solid var(--success);
   padding: 0.3rem 0.8rem;
@@ -980,7 +998,7 @@ small {
 
 .badge-soldout {
   display: inline-block;
-  background: rgba(255, 154, 107, 0.2);
+  background: rgba(217, 185, 111, 0.2);
   color: var(--danger);
   border: 1px solid var(--danger);
   padding: 0.3rem 0.8rem;
@@ -1138,7 +1156,7 @@ small {
 }
 
 .btn-remove-cart {
-  background: rgba(255, 107, 139, 0.1);
+  background: rgba(224, 164, 88, 0.1);
   border: 1px solid var(--danger);
   color: var(--danger);
   border-radius: var(--radius-sm);
@@ -1231,26 +1249,26 @@ small {
 }
 
 .alert-success {
-  background: rgba(255, 155, 210, 0.1);
-  color: #ffcce6;
-  border-color: rgba(255, 155, 210, 0.3);
+  background: rgba(236, 217, 168, 0.1);
+  color: #f7efdd;
+  border-color: rgba(236, 217, 168, 0.3);
 }
 
 .alert-danger {
-  background: rgba(255, 85, 119, 0.08);
-  color: #ffb3c2;
-  border-color: rgba(255, 85, 119, 0.3);
+  background: rgba(224, 164, 88, 0.08);
+  color: #ecd9a8;
+  border-color: rgba(224, 164, 88, 0.3);
 }
 
 .alert-info {
-  background: rgba(255, 105, 180, 0.1);
-  color: #ffc0e0;
-  border-color: rgba(255, 105, 180, 0.3);
+  background: rgba(201, 164, 92, 0.1);
+  color: #f4e7c3;
+  border-color: rgba(201, 164, 92, 0.3);
 }
 
 .alert-warning {
   background: rgba(255, 193, 7, 0.08);
-  color: #ffe28a;
+  color: #ecd9a8;
   border-color: rgba(255, 193, 7, 0.3);
 }
 
@@ -2139,16 +2157,16 @@ small {
 /* Cores dos badges */
 .bg-success {
   background-color: var(--success) !important;
-  color: #0a2a2a;
+  color: #0b2e24;
 }
 
 .bg-warning {
   background-color: var(--warning) !important;
-  color: #2a1a0a;
+  color: #17251b;
 }
 
 .bg-info {
-  background-color: #17a2b8 !important;
+  background-color: #2e6b4c !important;
   color: white;
 }
 
@@ -2158,7 +2176,7 @@ small {
 }
 
 .bg-secondary {
-  background-color: #6c757d !important;
+  background-color: #8fa393 !important;
   color: white;
 }
 
@@ -2167,7 +2185,7 @@ small {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: rgba(255, 107, 139, 0.95);
+  background: rgba(224, 164, 88, 0.95);
   backdrop-filter: blur(4px);
   color: white;
   padding: 0.3rem 0.8rem;
@@ -2193,8 +2211,8 @@ small {
 /* Indicador de estoque baixo */
 .low-stock-warning {
   font-size: 0.7rem;
-  color: #e46f5f;
-  background: rgba(228, 111, 95, 0.1);
+  color: #d9b96f;
+  background: rgba(217, 185, 111, 0.1);
   padding: 0.2rem 0.4rem;
   border-radius: 4px;
   display: inline-block;
@@ -2209,7 +2227,7 @@ small {
 /* Texto de indisponível */
 .out-of-stock-text {
   font-size: 0.7rem;
-  color: #ff6b8b;
+  color: #e0a458;
 }
 
 /* Badge de mais vendido (seu estilo existente) */
@@ -2217,8 +2235,8 @@ small {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: linear-gradient(135deg, #ffd700, #ff8c00);
-  color: #1a1a2e;
+  background: linear-gradient(135deg, #e9cf8f, #c9a45c);
+  color: #0b2e24;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.65rem;
@@ -2234,14 +2252,14 @@ small {
 
 /* Botão esgotado */
 .btn-outline-danger {
-  color: #ff6b8b;
-  border-color: #ff6b8b;
+  color: #e0a458;
+  border-color: #e0a458;
   background: transparent;
 }
 
 .btn-outline-danger:hover {
-  background: rgba(255, 107, 139, 0.1);
-  color: #ff6b8b;
+  background: rgba(224, 164, 88, 0.1);
+  color: #e0a458;
 }
 
 /* Responsivo */
@@ -2361,7 +2379,16 @@ body:has(.christmas-catalog) .cart-count { background: var(--gold); color: #1725
     linear-gradient(0deg, rgba(3,17,11,.72), transparent 38%),
     radial-gradient(circle at 18% 24%, rgba(233,207,143,.13), transparent 24rem);
 }
-.christmas-hero__inner { position: relative; z-index: 3; width: 100%; }
+.christmas-hero__inner {
+  position: relative; z-index: 3; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center; gap: clamp(1.5rem, 4vw, 4rem);
+}
+.christmas-hero__logo { margin: 0; justify-self: center; width: min(100%, 460px); }
+.christmas-hero__logo img {
+  display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, .42));
+}
 .christmas-hero__copy { max-width: 640px; padding-left: clamp(0rem, 2vw, 1.5rem); }
 .christmas-hero h1 {
   margin: 1.35rem 0 1.4rem; color: var(--cream);
@@ -2516,6 +2543,8 @@ body:has(.christmas-catalog) .cart-count { background: var(--gold); color: #1725
       linear-gradient(180deg, rgba(3,17,11,.92) 0%, rgba(4,24,15,.78) 48%, rgba(4,24,15,.34) 78%, rgba(3,17,11,.72)),
       linear-gradient(90deg, rgba(3,17,11,.72), transparent 78%);
   }
+  .christmas-hero__inner { grid-template-columns: 1fr; }
+  .christmas-hero__logo { width: min(72vw, 300px); order: -1; }
   .christmas-hero__copy { padding-left: 0; }
   .christmas-hero h1 { font-size: clamp(3.35rem, 16vw, 4.6rem); }
   .christmas-hero__actions { flex-direction: column; align-items: stretch; max-width: 360px; }
