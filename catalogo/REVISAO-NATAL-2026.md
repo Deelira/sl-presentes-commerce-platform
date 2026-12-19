@@ -24,3 +24,12 @@ Não alterar embalagem, rótulo ou produto. A identidade própria da SL Presente
 
 - O Boticário: 34 itens, promoções de R$ 32,80 a R$ 472,90 (Perfumaria 13, Masculino 11, Corpo e Banho 10). A listagem oficial não expôs imagem por produto; imagens ficaram `null` e a maioria das URLs aponta para a listagem oficial onde o preço foi visto. Reconferir item a item antes de publicar.
 - Natura: 33 itens, promoções de R$ 71,91 a R$ 279,90 (Corpo e Banho 15, Perfumaria 9, Masculino 6, Cabelos 2, Infantil 1), com URLs individuais oficiais e imagem oficial em parte dos itens.
+
+## Revisão ao vivo de 19/12/2026 (concluída)
+
+Documento de aprovação: `APROVACAO-NATAL-2026.md`.
+
+- Mantidos para aprovação: **55** (24 O Boticário, R$ 32,80–R$ 472,90; 31 Natura, R$ 71,91–R$ 288,80), todos `encomenda`.
+- Removidos por indisponibilidade aparente no site oficial: **12** (10 Boticário em `revisao-boticario-removidos.json`; 2 Natura na lista `removidos` do JSON Natura).
+- Preço alterado: 1 (Essencial Masculino Natura, R$ 279,90 → R$ 288,80).
+- Pendências: imagens oficiais de 24 Boticário + 1 Natura; URL exata do Combo Clímax Her Code; reconfirmar Malbec Cuidados e Malbec Gold.
