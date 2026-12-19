@@ -1,0 +1,42 @@
+# Teste gratuito em paralelo ao Render. Nao alterar DNS ate validar custo,
+# estabilidade e banco. O nome do app precisa ser unico no Fly.io e pode
+# precisar de ajuste no `fly launch` (sem deploy automatico).
+app = "sl-presentes-teste"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  FLASK_ENV = "production"
+  PORT = "8080"
+  IMPORT_CATALOGO_ON_START = "false"
+  IMPORT_CATALOGO_RESET_STOCK = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 40
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+# 1 CPU compartilhada + 512 MB, sempre ligada. Em iad (Ashburn), a estimativa
+# pesquisada em 2026-12-19 foi cerca de US$ 3,69/mes, dentro do credito
+# gratuito de US$ 5/mes. Sao Paulo (gru) foi estimado acima de US$ 5/mes
+# para 512 MB e, por regra do projeto, nao deve ser usado neste teste.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  cpus = 1
