@@ -11,7 +11,7 @@ from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_mail import Mail
 from flask_migrate import Migrate
-from sqlalchemy import text
+from sqlalchemy import func, inspect, text
 
 from config import Config, is_placeholder
 from models import db
@@ -48,14 +48,94 @@ def _disable_known_default_users():
         db.session.commit()
 
 
+def _ensure_user_password_setup_columns():
+    """Migracao leve das colunas de primeiro acesso (PostgreSQL/SQLite)."""
+    inspector = inspect(db.engine)
+    if "users" not in inspector.get_table_names():
+        return  # create_all cria a tabela ja com as colunas
+    columns = {column["name"] for column in inspector.get_columns("users")}
+    dialect = db.engine.dialect.name
+    statements = []
+    if "password_setup_pending" not in columns:
+        if dialect == "postgresql":
+            statements.append(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS "
+                "password_setup_pending BOOLEAN NOT NULL DEFAULT FALSE"
+            )
+        else:
+            statements.append(
+                "ALTER TABLE users ADD COLUMN "
+                "password_setup_pending BOOLEAN NOT NULL DEFAULT 0"
+            )
+    if "password_setup_completed_at" not in columns:
+        if dialect == "postgresql":
+            statements.append(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS "
+                "password_setup_completed_at TIMESTAMP"
+            )
+        else:
+            statements.append(
+                "ALTER TABLE users ADD COLUMN password_setup_completed_at DATETIME"
+            )
+    if statements:
+        with db.engine.begin() as conn:
+            for statement in statements:
+                conn.execute(text(statement))
+
+
+def _bootstrap_first_access_admin():
+    """Deixa a administradora designada pronta para cadastrar a propria senha.
+
+    O e-mail vem de FIRST_ACCESS_ADMIN_EMAIL (ambiente, nao codigo). Sem
+    conta, cria admin ativa com senha aleatoria inutilizavel e pendencia.
+    Com conta existente ainda sem primeiro acesso concluido, marca a
+    pendencia uma vez; depois que ela cadastra, nunca reabre.
+    Retorna o e-mail designado normalizado, ou None.
+    """
+    email = os.environ.get("FIRST_ACCESS_ADMIN_EMAIL", "").strip().lower()
+    if not email or is_placeholder(email) or email.endswith("@exemplo.com"):
+        return None
+
+    user = User.query.filter(func.lower(User.email) == email).first()
+    if user is None:
+        user = User(name="Administradora", email=email, role="admin")
+        user.is_active_flag = True
+        user.set_password(secrets.token_urlsafe(48))
+        user.password_setup_pending = True
+        db.session.add(user)
+        db.session.commit()
+        logger.info("Primeiro acesso da administradora aguardando cadastro: %s", email)
+        return email
+
+    changed = False
+    if user.email != email:
+        user.email = email
+        changed = True
+    if user.role != "admin":
+        user.role = "admin"
+        changed = True
+    if not user.is_active_flag:
+        user.is_active_flag = True
+        changed = True
+    if user.password_setup_completed_at is None and not user.password_setup_pending:
+        user.password_setup_pending = True
+        changed = True
+    if changed:
+        db.session.commit()
+    return email
+
+
 def _bootstrap_admin_user():
     """Cria o admin inicial somente com credenciais explícitas e seguras."""
     _disable_known_default_users()
+    first_access_email = _bootstrap_first_access_admin()
 
     admin_email = os.environ.get("INIT_ADMIN_EMAIL", "").strip()
     admin_password = os.environ.get("INIT_ADMIN_PASSWORD", "")
     if not admin_email or not admin_password:
         return
+    if first_access_email and admin_email.lower() == first_access_email:
+        return  # ela cadastra a propria senha no primeiro acesso
     if (
         is_placeholder(admin_email)
         or is_placeholder(admin_password)
@@ -220,6 +300,7 @@ def create_app(config_class=Config):
 
     # Criar usuários padrão dentro do contexto da aplicação
     with app.app_context():
+        _ensure_user_password_setup_columns()
         db.create_all()
         _bootstrap_admin_user()
         # Pedidos de visitante: user_id/cpf deixam de ser obrigatórios.
