@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="SL Presentes Natal sob encomenda">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123524"/><stop offset="1" stop-color="#071a12"/></linearGradient></defs>
+<rect width="800" height="800" fill="url(#g)"/>
+<circle cx="400" cy="330" r="205" fill="none" stroke="#c9a45c" stroke-width="3" opacity=".75"/>
+<circle cx="400" cy="330" r="178" fill="none" stroke="#e8cf8f" stroke-width="1.5" opacity=".55"/>
+<g fill="#d8b96a"><circle cx="250" cy="205" r="7"/><circle cx="330" cy="145" r="5"/><circle cx="470" cy="145" r="5"/><circle cx="550" cy="205" r="7"/><circle cx="215" cy="330" r="5"/><circle cx="585" cy="330" r="5"/></g>
+<path d="M400 185 L455 300 H425 L480 410 H320 L375 300 H345 Z" fill="#1f5c3d" stroke="#d8b96a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="382" y="410" width="36" height="48" rx="5" fill="#8a6239"/>
+<text x="400" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="54" letter-spacing="5" fill="#f4e4b8">SL PRESENTES</text>
+<text x="400" y="605" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="7" fill="#d8b96a">NATAL • ENCOMENDA</text>
+<text x="400" y="655" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#dce8df">Confirme disponibilidade no WhatsApp</text>
+</svg>

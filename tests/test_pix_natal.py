@@ -41,7 +41,7 @@ def client():
                     description="kit presente de natal", price=100.0, stock=2,
                     is_active=True, category_id=cat.id, fulfillment_type="estoque"),
             Product(sku="ENC-1", name="Kit Presente Natal Encomenda", slug="kit-natal-encomenda",
-                    description="kit presente de natal sob encomenda", price=80.0, stock=1,
+                    description="Coleção Natal 2026 SL Presentes. Sob encomenda", price=80.0, stock=1,
                     is_active=True, category_id=cat.id, fulfillment_type="encomenda"),
         ])
         db.session.commit()
@@ -113,3 +113,19 @@ def test_whatsapp_estoque_continua_funcionando(client):
     assert "wa.me" in response.headers["Location"]
     assert Order.query.one().payment_method == "WhatsApp"
     assert db.session.get(Product, 1).stock == 1
+
+
+def test_importacao_preserva_estoque_e_adiciona_55_encomendas(client):
+    from import_catalogo import import_catalog
+    existing = db.session.get(Product, 1)
+    existing.sku = "SLP-001"
+    existing.stock = 0
+    db.session.commit()
+    result = import_catalog(reset_stock=False)
+    assert result["created"] == 73
+    assert Product.query.count() == 75  # + fixture fora do catálogo, desativada
+    assert Product.query.filter_by(is_active=True).count() == 72
+    assert Product.query.filter_by(fulfillment_type="encomenda", is_active=True).count() == 55
+    assert Product.query.filter_by(sku="SLP-001").one().stock == 0
+    assert Product.query.filter_by(sku="SLP-011").one().is_active is False
+    assert Product.query.filter_by(sku="SLP-018").one().is_active is False

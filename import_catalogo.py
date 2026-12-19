@@ -92,7 +92,7 @@ def import_catalog(reset_stock=False):
 
         product = Product.query.filter_by(sku=item["sku"]).first()
         if product is None:
-            product = Product(sku=item["sku"], stock=item.get("stock", 1))
+            product = Product(sku=item["sku"], name=item["name"], slug=slugify(item["name"]), price=item["price"], stock=item.get("stock", 1))
             db.session.add(product)
             created += 1
         else:
@@ -101,12 +101,18 @@ def import_catalog(reset_stock=False):
                 product.stock = item.get("stock", 1)
 
         product.name = item["name"]
-        product.slug = slugify(item["name"])
+        slug = slugify(item["name"])
+        with db.session.no_autoflush:
+            slug_owner = Product.query.filter_by(slug=slug).first()
+        if slug_owner is not None and slug_owner.sku != item["sku"]:
+            slug = f"{slug}-{slugify(item['sku'])}"
+        product.slug = slug
         product.description = item.get("description", "")
         product.price = item["price"]
         product.image_url = item.get("image_url")
         product.is_active = bool(item.get("is_active", True))
         product.is_featured = bool(item.get("is_featured", False))
+        product.fulfillment_type = item.get("fulfillment_type", "estoque")
         product.category_id = category.id
         product.supplier_id = supplier.id
 
