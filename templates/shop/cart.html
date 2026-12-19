@@ -31,7 +31,7 @@
           <!-- Mostra estoque disponível -->
           <div class="small mt-1">
             {% if item.fulfillment_type == 'encomenda' %}
-            <span class="badge-encomenda">Encomenda</span> confirmar disponibilidade e prazo no WhatsApp
+            <span class="badge-encomenda">Encomenda</span> confirmar disponibilidade e prazo com Socorro Lira no WhatsApp
             {% else %}
             📦 Estoque: <strong>{{ item.max_stock }}</strong> unidade(s)
             {% endif %}
@@ -134,12 +134,12 @@
       </button>
       {% endif %}
       <button type="submit" form="pedidoForm" class="btn {% if pix_enabled and not has_encomenda %}btn-ghost{% else %}btn-neon{% endif %}">
-        💬 Finalizar no WhatsApp →
+        💬 Finalizar diretamente com Socorro Lira →
       </button>
     </div>
     <p class="text-muted small text-center mt-3">
       Sem criar conta: seu pedido fica reservado por 2 horas.
-      {% if has_encomenda %}Como há item de encomenda, finalize no WhatsApp para confirmar disponibilidade e prazo antes de qualquer pagamento — inclusive dos itens em estoque deste pedido.{% elif pix_enabled %}No Pix, você paga direto no site e envia o comprovante no WhatsApp; se preferir, finalize tudo no WhatsApp.{% else %}O pagamento é combinado no WhatsApp.{% endif %}
+      {% if has_encomenda %}Como há item de encomenda, finalize diretamente com Socorro Lira no WhatsApp para confirmar disponibilidade e prazo antes de qualquer pagamento — inclusive dos itens em estoque deste pedido.{% elif pix_enabled %}No Pix, você paga direto no site e envia o comprovante no WhatsApp; se preferir, finalize diretamente com Socorro Lira no WhatsApp.{% else %}O pagamento é combinado diretamente com Socorro Lira no WhatsApp.{% endif %}
     </p>
 
     {% else %}

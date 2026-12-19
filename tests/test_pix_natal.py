@@ -74,7 +74,7 @@ def test_home_e_filtro_natal_com_decoracao(client):
 def test_pix_estoque_cria_pedido_e_pagina_com_qr(client):
     client.post("/cart/add/1", data={"qty": 1})
     cart = client.get("/cart/").get_data(as_text=True)
-    assert "Pagar com Pix" in cart and "Finalizar no WhatsApp" in cart
+    assert "Pagar com Pix" in cart and "Finalizar diretamente com Socorro Lira" in cart
     response = client.post("/cart/pix")
     assert response.status_code == 302
     assert "/cart/pagamento/pix/" in response.headers["Location"]

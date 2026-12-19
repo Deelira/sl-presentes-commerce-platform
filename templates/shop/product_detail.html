@@ -38,7 +38,7 @@
       <!-- STATUS DO ESTOQUE -->
       <div class="stock-status mb-3">
         {% if product.is_encomenda %}
-        <span class="badge-stock">🎄 Sob encomenda — confirmar disponibilidade e prazo no WhatsApp antes do pagamento</span>
+        <span class="badge-stock">🎄 Sob encomenda — confirmar disponibilidade e prazo com Socorro Lira no WhatsApp antes do pagamento</span>
         {% elif product.stock > 0 %}
         <span class="badge-stock">
           ✅ Em estoque - {{ product.stock }} unidade{% if product.stock != 1 %}s{% endif %} disponível{% if

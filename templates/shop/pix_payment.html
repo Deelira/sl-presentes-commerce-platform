@@ -23,11 +23,11 @@
         <a class="btn btn-neon btn-lg w-100" href="{{ whatsapp_url }}" target="_blank" rel="noopener">
           Já paguei — enviar comprovante no WhatsApp
         </a>
-        <p class="text-muted small mt-3 mb-0">Prefere não pagar por aqui? Fale com a loja no WhatsApp informando o código do pedido.</p>
+        <p class="text-muted small mt-3 mb-0">Prefere não pagar por aqui? Finalize diretamente com Socorro Lira no WhatsApp informando o código do pedido.</p>
       {% else %}
         <h1 class="mt-3">Reserva encerrada</h1>
-        <p class="text-muted">Este pedido não está mais aguardando Pix. Fale com a loja no WhatsApp informando o código {{ order.code }}.</p>
-        <a class="btn btn-neon" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <p class="text-muted">Este pedido não está mais aguardando Pix. Finalize diretamente com Socorro Lira no WhatsApp informando o código {{ order.code }}.</p>
+        <a class="btn btn-neon" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Finalizar diretamente com Socorro Lira</a>
       {% endif %}
     </div>
   </div>
