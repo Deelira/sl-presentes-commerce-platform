@@ -26,74 +26,10 @@
       </form>
       
       <div class="d-flex justify-content-between mt-3 small">
+        <a href="{{ url_for('auth.primeiro_acesso') }}">Primeiro acesso? Cadastre sua senha</a>
         <a href="{{ url_for('auth.forgot') }}">Esqueci a senha</a>
-      </div>
-
-      <!-- Contas de Demonstração com estilos do sistema -->
-      <div class="card-neo mt-4" style="background: var(--bg-2); border-color: var(--border);">
-        <div class="p-3">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <span style="font-size: 1.2rem;">🎮</span>
-            <strong style="color: var(--text);">Contas para Teste</strong>
-          </div>
-          
-          <hr style="border-color: var(--border); margin: 0.5rem 0 1rem 0;">
-          
-          <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong style="color: var(--danger);">👑 Administrador</strong>
-              <button type="button" class="btn btn-sm btn-outline-neon" onclick="fillCredentials('admin')">
-                Preencher
-              </button>
-            </div>
-            <div style="font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);">
-              Email: admin@exemplo.com<br>
-              Senha: admin123
-            </div>
-          </div>
-          
-          <div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong style="color: var(--text-secondary);">👤 Cliente</strong>
-              <button type="button" class="btn btn-sm btn-outline-neon" onclick="fillCredentials('user')">
-                Preencher
-              </button>
-            </div>
-            <div style="font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);">
-              Email: cliente@exemplo.com<br>
-              Senha: cliente123
-            </div>
-          </div>
-          
-          <small class="text-muted mt-3 d-block" style="font-size: 0.7rem;">
-            ✨ Clique em "Preencher" e depois em "Entrar"
-          </small>
-        </div>
       </div>
     </div>
   </div>
 </section>
-
-<script>
-function fillCredentials(role) {
-  if (role === 'admin') {
-    document.getElementById('email').value = 'admin@exemplo.com';
-    document.getElementById('password').value = 'admin123';
-  } else if (role === 'user') {
-    document.getElementById('email').value = 'cliente@exemplo.com';
-    document.getElementById('password').value = 'cliente123';
-  }
-  // Destaca os campos preenchidos com a cor neon
-  document.getElementById('email').style.borderColor = 'var(--neon)';
-  document.getElementById('password').style.borderColor = 'var(--neon)';
-  document.getElementById('email').style.boxShadow = 'var(--shadow-neon)';
-  document.getElementById('password').style.boxShadow = 'var(--shadow-neon)';
-  setTimeout(() => {
-    document.getElementById('email').style.borderColor = '';
-    document.getElementById('password').style.borderColor = '';
-    document.getElementById('email').style.boxShadow = '';
-    document.getElementById('password').style.boxShadow = '';
-  }, 2000);
-}
-</script>
 {% endblock %}
