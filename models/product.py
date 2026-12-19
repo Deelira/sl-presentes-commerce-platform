@@ -15,6 +15,13 @@ class Product(db.Model):
     image_url = db.Column(db.String(300))                    # main image
     is_active = db.Column(db.Boolean, default=True)
     is_featured = db.Column(db.Boolean, default=False)
+    # "estoque" (pronta entrega, Pix direto) ou "encomenda" (confirmar
+    # disponibilidade/prazo no WhatsApp antes de qualquer pagamento).
+    fulfillment_type = db.Column(db.String(20), default="estoque", nullable=False)
+
+    @property
+    def is_encomenda(self):
+        return (self.fulfillment_type or "estoque") == "encomenda"
     category_id = db.Column(db.Integer, db.ForeignKey("categories.id"))
     supplier_id = db.Column(db.Integer, db.ForeignKey("suppliers.id"))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

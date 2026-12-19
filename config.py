@@ -71,6 +71,12 @@ class Config:
     CUPOM_PERCENTUAL = get_env("CUPOM_PERCENTUAL", "10")
     CUPOM_ATIVO = get_env("CUPOM_ATIVO", "false").lower() == "true"
 
+    # Pix manual por chave (opcional): sem os três valores, o botão Pix
+    # não aparece e a loja segue finalizando só pelo WhatsApp.
+    PIX_KEY = get_env("PIX_KEY")
+    PIX_RECEIVER_NAME = get_env("PIX_RECEIVER_NAME")
+    PIX_CITY = get_env("PIX_CITY")
+
     STORE_NAME = "SL PRESENTES"
     STORE_TAGLINE = "Tudo para surpreender quem você ama!"
     CURRENCY = "R$"

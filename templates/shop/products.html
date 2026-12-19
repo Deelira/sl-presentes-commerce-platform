@@ -2,11 +2,12 @@
 {% block title %}{{ title if title else 'Produtos' }} — {{ STORE_NAME }}{% endblock %}
 <main>
   {% block content %}
-  <section class="section">
+  <section class="section {% if is_christmas %}christmas-catalog{% endif %}">
     <div class="container">
+      {% if is_christmas %}{% include "partials/christmas_garland.html" %}{% endif %}
       <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
-          <h1 class="mb-1">{{ title if title else 'Todos os produtos' }}</h1>
+          <h1 class="mb-1">{{ 'Presentes de Natal' if is_christmas else (title if title else 'Todos os produtos') }}</h1>
           <p class="text-muted">
             {{ pagination.total }} itens encontrados
             {% if q %}para "{{ q }}"{% endif %}

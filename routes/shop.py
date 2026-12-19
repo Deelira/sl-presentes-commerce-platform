@@ -191,6 +191,7 @@ def products():
         nav_categories=nav_categories,
         ocasioes=OCASIOES,
         ocasiao_atual=ocasiao_atual,
+        is_christmas=(ocasiao_slug == "natal" or "natal" in q.lower()),
     )
 
 

@@ -1,0 +1,115 @@
+import os
+import tempfile
+
+os.environ.setdefault("SECRET_KEY", "test-secret-key")
+os.environ.setdefault(
+    "DATABASE_URL", "sqlite:///" + os.path.join(tempfile.gettempdir(), "sl-test-import.db")
+)
+
+import pytest
+
+from app import create_app
+from config import Config
+from models import db
+from models.category import Category
+from models.order import Order
+from models.product import Product
+from services.pix import build_pix_payload, crc16_ccitt, normalize_txid
+
+
+class TestConfig(Config):
+    TESTING = True
+    WTF_CSRF_ENABLED = False
+    SECRET_KEY = "test-secret-key"
+    SQLALCHEMY_DATABASE_URI = "sqlite://"
+    PIX_KEY = "chave-aleatoria-de-teste"
+    PIX_RECEIVER_NAME = "SL Presentes Teste"
+    PIX_CITY = "João Pessoa"
+
+
+@pytest.fixture()
+def client():
+    app = create_app(TestConfig)
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+        cat = Category(name="Perfumaria", slug="perfumaria")
+        db.session.add(cat)
+        db.session.flush()
+        db.session.add_all([
+            Product(sku="EST-1", name="Kit Presente Natal Estoque", slug="kit-natal-estoque",
+                    description="kit presente de natal", price=100.0, stock=2,
+                    is_active=True, category_id=cat.id, fulfillment_type="estoque"),
+            Product(sku="ENC-1", name="Kit Presente Natal Encomenda", slug="kit-natal-encomenda",
+                    description="kit presente de natal sob encomenda", price=80.0, stock=1,
+                    is_active=True, category_id=cat.id, fulfillment_type="encomenda"),
+        ])
+        db.session.commit()
+        yield app.test_client()
+        db.session.remove()
+        db.drop_all()
+
+
+def test_pix_payload_crc_valor_e_txid():
+    payload = build_pix_payload(
+        key="chave-aleatoria", receiver_name="SL Presentes", city="João Pessoa",
+        amount=123.4, order_code="SLP-261219-ABC123",
+    )
+    assert "br.gov.bcb.pix" in payload
+    assert "5406123.40" in payload
+    assert normalize_txid("SLP-261219-ABC123") in payload
+    assert payload[-4:] == crc16_ccitt(payload[:-4])
+
+
+def test_home_e_filtro_natal_com_decoracao(client):
+    home = client.get("/").get_data(as_text=True)
+    assert "christmas-hero" in home and "christmas-garland" in home
+    assert "ocasiao=natal" in home
+    natal = client.get("/produtos?ocasiao=natal").get_data(as_text=True)
+    assert "christmas-catalog" in natal
+    assert "Presentes de Natal" in natal
+    assert "ENCOMENDA" in natal
+
+
+def test_pix_estoque_cria_pedido_e_pagina_com_qr(client):
+    client.post("/cart/add/1", data={"qty": 1})
+    cart = client.get("/cart/").get_data(as_text=True)
+    assert "Pagar com Pix" in cart and "Finalizar no WhatsApp" in cart
+    response = client.post("/cart/pix")
+    assert response.status_code == 302
+    assert "/cart/pagamento/pix/" in response.headers["Location"]
+    page = client.get(response.headers["Location"]).get_data(as_text=True)
+    assert "QR Code Pix" in page and "Pix copia e cola" in page
+    assert "Já paguei" in page and "wa.me" in page
+    order = Order.query.one()
+    assert order.payment_method == "Pix" and order.status == "pendente"
+    assert db.session.get(Product, 1).stock == 1
+
+
+def test_encomenda_bloqueia_pix_e_direciona_whatsapp(client):
+    client.post("/cart/add/1", data={"qty": 1})
+    client.post("/cart/add/2", data={"qty": 1})
+    cart = client.get("/cart/").get_data(as_text=True)
+    assert "Pagar com Pix" not in cart
+    assert "confirmar disponibilidade e prazo" in cart
+    response = client.post("/cart/pix")
+    assert response.status_code == 302
+    assert Order.query.count() == 0
+    assert db.session.get(Product, 1).stock == 2
+    assert db.session.get(Product, 2).stock == 1
+    # WhatsApp segue disponível para o pedido misto inteiro.
+    response = client.post("/cart/whatsapp")
+    assert response.status_code == 302
+    assert response.headers["Location"].startswith("https://wa.me/")
+    order = Order.query.one()
+    assert order.payment_method == "WhatsApp"
+    assert order.payment_data["has_encomenda"] is True
+
+
+def test_whatsapp_estoque_continua_funcionando(client):
+    client.post("/cart/add/1", data={"qty": 1})
+    response = client.post("/cart/whatsapp")
+    assert response.status_code == 302
+    assert "wa.me" in response.headers["Location"]
+    assert Order.query.one().payment_method == "WhatsApp"
+    assert db.session.get(Product, 1).stock == 1

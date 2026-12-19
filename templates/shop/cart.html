@@ -30,7 +30,11 @@
           <div class="text-muted small">{{ item.price|brl }} cada</div>
           <!-- Mostra estoque disponível -->
           <div class="small mt-1">
+            {% if item.fulfillment_type == 'encomenda' %}
+            <span class="badge-encomenda">Encomenda</span> confirmar disponibilidade e prazo no WhatsApp
+            {% else %}
             📦 Estoque: <strong>{{ item.max_stock }}</strong> unidade(s)
+            {% endif %}
           </div>
         </div>
 
@@ -124,12 +128,18 @@
       <a href="{{ url_for('shop.products') }}" class="btn btn-outline-secondary">
         ← Continuar comprando
       </a>
-      <button type="submit" form="pedidoForm" class="btn btn-neon">
-        💬 Enviar pedido no WhatsApp →
+      {% if pix_enabled and not has_encomenda %}
+      <button type="submit" form="pedidoForm" formaction="{{ url_for('cart.pix') }}" class="btn btn-neon">
+        Pagar com Pix →
+      </button>
+      {% endif %}
+      <button type="submit" form="pedidoForm" class="btn {% if pix_enabled and not has_encomenda %}btn-ghost{% else %}btn-neon{% endif %}">
+        💬 Finalizar no WhatsApp →
       </button>
     </div>
     <p class="text-muted small text-center mt-3">
-      Sem criar conta: ao enviar, seu pedido fica reservado por 2 horas aguardando a confirmação da loja no WhatsApp. O pagamento é combinado por lá.
+      Sem criar conta: seu pedido fica reservado por 2 horas.
+      {% if has_encomenda %}Como há item de encomenda, finalize no WhatsApp para confirmar disponibilidade e prazo antes de qualquer pagamento — inclusive dos itens em estoque deste pedido.{% elif pix_enabled %}No Pix, você paga direto no site e envia o comprovante no WhatsApp; se preferir, finalize tudo no WhatsApp.{% else %}O pagamento é combinado no WhatsApp.{% endif %}
     </p>
 
     {% else %}

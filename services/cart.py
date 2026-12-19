@@ -31,6 +31,7 @@ def add(product_id, qty=1):
             "slug": product.slug,
             "sku": product.sku,  # 🔥 ADICIONADO
             "max_stock": product.stock,  # 🔥 ADICIONADO - estoque disponível
+            "fulfillment_type": getattr(product, "fulfillment_type", "estoque") or "estoque",
         }
     session.modified = True
 
@@ -133,6 +134,10 @@ def sync_with_database():
             modified = True
         if item.get("max_stock") != available:
             item["max_stock"] = available
+            modified = True
+        fulfillment = getattr(product, "fulfillment_type", "estoque") or "estoque"
+        if item.get("fulfillment_type") != fulfillment:
+            item["fulfillment_type"] = fulfillment
             modified = True
 
     if modified:

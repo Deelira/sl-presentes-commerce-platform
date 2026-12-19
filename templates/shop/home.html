@@ -1,18 +1,18 @@
 {% extends "base.html" %} {% block content %}
-<section class="hero">
+<section class="hero christmas-hero">
   <div class="container position-relative" style="z-index: 1">
     <div class="row align-items-center g-5">
       <div class="col-lg-6">
-        <span class="eyebrow">Produtos Premium</span>
+        <span class="eyebrow christmas-eyebrow">Coleção de Natal</span>
         <h1 class="mt-3">
-          Produtos <span class="grad">SELECIONADOS</span> para o seu dia.
+          Presentes <span class="grad">SELECIONADOS</span> para o seu Natal.
         </h1>
         <p class="lead mt-3">
           Entrega para todo o Brasil e atendimento direto.
         </p>
         <div class="d-flex gap-2 mt-4">
-          <a href="{{ url_for('shop.products') }}" class="btn btn-neon btn-lg">Explorar produtos</a>
-          <a href="#destaques" class="btn btn-ghost btn-lg">Ver destaques</a>
+          <a href="{{ url_for('shop.products', ocasiao='natal') }}" class="btn btn-neon btn-lg">Ver presentes de Natal</a>
+          <a href="{{ url_for('shop.products') }}" class="btn btn-ghost btn-lg">Explorar produtos</a>
         </div>
       </div>
       <div class="col-lg-6">
@@ -21,6 +21,7 @@
       </div>
     </div>
     <div class="glow"></div>
+    {% include "partials/christmas_garland.html" %}
 </section>
 
 {% if ocasioes %}
@@ -30,7 +31,7 @@
     <h2 class="mt-1 mb-4">Comprar por ocasião</h2>
     <div class="d-flex flex-wrap gap-2 justify-content-center">
       {% for o in ocasioes %}
-      <a class="btn btn-ghost" href="{{ url_for('shop.products', ocasiao=o.slug) }}">{{ o.nome }}</a>
+      <a class="btn {% if o.slug == 'natal' %}btn-christmas{% else %}btn-ghost{% endif %}" href="{{ url_for('shop.products', ocasiao=o.slug) }}">{{ o.nome }}</a>
       {% endfor %}
     </div>
     <p class="text-muted mt-3">No carrinho você monta o kit presenteável e escreve o cartão de mensagem — a gente capricha na entrega.</p>
