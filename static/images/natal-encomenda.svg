@@ -1,12 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="SL Presentes Natal sob encomenda">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123524"/><stop offset="1" stop-color="#071a12"/></linearGradient></defs>
-<rect width="800" height="800" fill="url(#g)"/>
-<circle cx="400" cy="330" r="205" fill="none" stroke="#c9a45c" stroke-width="3" opacity=".75"/>
-<circle cx="400" cy="330" r="178" fill="none" stroke="#e8cf8f" stroke-width="1.5" opacity=".55"/>
-<g fill="#d8b96a"><circle cx="250" cy="205" r="7"/><circle cx="330" cy="145" r="5"/><circle cx="470" cy="145" r="5"/><circle cx="550" cy="205" r="7"/><circle cx="215" cy="330" r="5"/><circle cx="585" cy="330" r="5"/></g>
-<path d="M400 185 L455 300 H425 L480 410 H320 L375 300 H345 Z" fill="#1f5c3d" stroke="#d8b96a" stroke-width="3" stroke-linejoin="round"/>
-<rect x="382" y="410" width="36" height="48" rx="5" fill="#8a6239"/>
-<text x="400" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="54" letter-spacing="5" fill="#f4e4b8">SL PRESENTES</text>
-<text x="400" y="605" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="7" fill="#d8b96a">NATAL • ENCOMENDA</text>
-<text x="400" y="655" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#dce8df">Confirme disponibilidade no WhatsApp</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="SL Presentes — Natal sob encomenda">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="85%">
+      <stop offset="0" stop-color="#17452f"/>
+      <stop offset=".58" stop-color="#0b2d1e"/>
+      <stop offset="1" stop-color="#05170f"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4e2ac"/>
+      <stop offset=".48" stop-color="#c9a45c"/>
+      <stop offset="1" stop-color="#7c5c27"/>
+    </linearGradient>
+    <radialGradient id="bauble" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset=".38" stop-color="#e8cb84"/>
+      <stop offset="1" stop-color="#8a6a2f"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect x="34" y="34" width="732" height="732" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".72"/>
+  <rect x="48" y="48" width="704" height="704" fill="none" stroke="#e8cf8f" stroke-width="1" opacity=".34"/>
+  <g fill="#f7e7ba">
+    <circle cx="150" cy="150" r="3" opacity=".55"/><circle cx="640" cy="128" r="2.5" opacity=".5"/>
+    <circle cx="675" cy="250" r="3.5" opacity=".42"/><circle cx="118" cy="292" r="2.5" opacity=".45"/>
+    <circle cx="205" cy="96" r="2" opacity=".4"/><circle cx="560" cy="92" r="2" opacity=".45"/>
+  </g>
+  <path d="M400 108v72" stroke="url(#gold)" stroke-width="2"/>
+  <rect x="382" y="178" width="36" height="18" rx="4" fill="url(#gold)"/>
+  <circle cx="400" cy="292" r="96" fill="url(#bauble)"/>
+  <ellipse cx="362" cy="252" rx="30" ry="17" fill="#fff8df" opacity=".72" transform="rotate(-28 362 252)"/>
+  <path d="M318 330c54 34 110 34 164 0" fill="none" stroke="#7c5c27" stroke-width="2" opacity=".48"/>
+  <path d="M400 430l8 20 21 3-15 14 4 21-18-10-18 10 4-21-15-14 21-3z" fill="#e9cf8f"/>
+  <text x="400" y="555" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="58" letter-spacing="8" fill="#f6ead0">SL PRESENTES</text>
+  <path d="M250 592h112M438 592h112" stroke="url(#gold)" stroke-width="1.5"/>
+  <path d="M400 582l10 10-10 10-10-10z" fill="url(#gold)"/>
+  <text x="400" y="648" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="9" fill="#d9bd7a">NATAL · ENCOMENDA</text>
+  <text x="400" y="696" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-style="italic" fill="#dce8df">Confirme disponibilidade com Socorro Lira</text>
 </svg>

@@ -63,12 +63,16 @@ def test_pix_payload_crc_valor_e_txid():
 
 def test_home_e_filtro_natal_com_decoracao(client):
     home = client.get("/").get_data(as_text=True)
-    assert "christmas-hero" in home and "christmas-garland" in home
+    assert "christmas-hero" in home and "christmas-hero__media" in home
+    assert "christmas-garland" not in home
+    assert "SL Presentes Logo Modernizada" not in home
     assert "ocasiao=natal" in home
     natal = client.get("/produtos?ocasiao=natal").get_data(as_text=True)
-    assert "christmas-catalog" in natal
-    assert "Presentes de Natal" in natal
+    assert "christmas-catalog" in natal and "christmas-collection-head" in natal
+    assert "christmas-garland" not in natal
+    assert "Presentes de" in natal and "Natal" in natal
     assert "ENCOMENDA" in natal
+    assert "Sob encomenda — confirmar prazo" not in natal
 
 
 def test_pix_estoque_cria_pedido_e_pagina_com_qr(client):

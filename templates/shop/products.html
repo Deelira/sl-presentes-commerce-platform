@@ -4,11 +4,22 @@
   {% block content %}
   <section class="section {% if is_christmas %}christmas-catalog{% endif %}">
     <div class="container">
-      {% if is_christmas %}{% include "partials/christmas_garland.html" %}{% endif %}
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+      {% if is_christmas %}
+      <header class="christmas-collection-head">
+        <div class="christmas-collection-head__media" aria-hidden="true"></div>
+        <div class="christmas-snow" aria-hidden="true"></div>
+        <div class="christmas-collection-head__copy">
+          <span class="christmas-kicker"><span></span>Coleção de Natal<span></span></span>
+          <h1>Presentes de <em>Natal</em></h1>
+          <p>Kits Natura e O Boticário para presentear com beleza. Como são sob encomenda, a disponibilidade e o prazo são confirmados com Socorro Lira antes do pagamento.</p>
+          <div class="christmas-collection-head__meta"><strong>{{ pagination.total }}</strong> kits selecionados</div>
+        </div>
+            </header>
+      {% endif %}
+      <div class="catalog-toolbar d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
-          <h1 class="mb-1">{{ 'Presentes de Natal' if is_christmas else (title if title else 'Todos os produtos') }}</h1>
-          <p class="text-muted">
+          {% if not is_christmas %}<h1 class="mb-1">{{ title if title else 'Todos os produtos' }}</h1>{% endif %}
+          <p class="text-muted mb-0">
             {{ pagination.total }} itens encontrados
             {% if q %}para "{{ q }}"{% endif %}
             {% if current_category %}em {{ current_category.name }}{% endif %}
@@ -36,7 +47,7 @@
       <div class="d-flex flex-wrap gap-2 justify-content-center mb-4" aria-label="Buscar por ocasião">
         <a class="btn btn-sm {% if not ocasiao_atual %}btn-neon{% else %}btn-ghost{% endif %}" href="{{ url_for('shop.products') }}">Todas as ocasiões</a>
         {% for o in ocasioes %}
-        <a class="btn btn-sm {% if ocasiao_atual and ocasiao_atual.slug == o.slug %}btn-neon{% else %}btn-ghost{% endif %}"
+        <a class="btn btn-sm {% if o.slug == 'natal' %}btn-christmas{% elif ocasiao_atual and ocasiao_atual.slug == o.slug %}btn-neon{% else %}btn-ghost{% endif %}"
            href="{{ url_for('shop.products', ocasiao=o.slug) }}">{{ o.nome }}</a>
         {% endfor %}
       </div>
@@ -52,7 +63,7 @@
         <div class="col-12">
           <!-- 🔥 CORREÇÃO: Botão com estilo NEON (rosa) -->
           <div class="card-neo text-center p-5">
-            <span style="font-size: 4rem;">🔍</span>
+            <span class="empty-search-mark" aria-hidden="true">SL</span>
             <h3 class="mt-3 mb-2">Nenhum produto encontrado</h3>
             <p class="text-muted mb-4">
               {% if q %}
@@ -65,16 +76,16 @@
             <!-- 🔥 BOTÃO CORRIGIDO - Agora com estilo NEON -->
             <div class="d-flex gap-3 justify-content-center flex-wrap">
               <a href="{{ url_for('shop.products') }}" class="btn btn-neon">
-                🛍️ Ver todos os produtos
+                Ver todos os produtos
               </a>
               <a href="{{ url_for('shop.home') }}" class="btn btn-outline-neon">
-                🏠 Voltar para Home
+                Voltar para Home
               </a>
             </div>
 
             {% if q %}
             <div class="mt-4 text-start" style="max-width: 400px; margin: 0 auto;">
-              <small class="text-muted">💡 Dicas para melhorar sua busca:</small>
+              <small class="text-muted">Dicas para melhorar sua busca:</small>
               <ul class="text-muted small mt-2">
                 <li>Verifique a ortografia das palavras</li>
                 <li>Tente termos mais genéricos</li>
