@@ -3,8 +3,9 @@
   <div class="container">
     <div class="navbar-top-content">
       <!-- Logo -->
-      <a class="logo" href="{{ url_for('shop.home') }}">
-        {{ STORE_NAME }}
+      <a class="logo" href="{{ url_for('shop.home') }}" aria-label="{{ STORE_NAME }} — início">
+        <img class="logo-img" src="{{ url_for('static', filename='images/sl-presentes-logo-natal.svg') }}" alt="" width="760" height="680">
+        <span>{{ STORE_NAME }}</span>
       </a>
 
       <!-- Barra de pesquisa central -->
