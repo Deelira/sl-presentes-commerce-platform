@@ -263,7 +263,7 @@ def _create_guest_order(payment_method):
         db.session.rollback()
         flash(
             "Este pedido tem item de encomenda: confirme disponibilidade e prazo "
-            "no WhatsApp antes de pagar. Finalize pelo WhatsApp para a loja confirmar.",
+            "no WhatsApp antes de pagar. Finalize diretamente com Socorro Lira no WhatsApp para ela confirmar.",
             "warning",
         )
         return None, redirect(url_for("cart.view"))
