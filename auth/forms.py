@@ -75,6 +75,16 @@ class RegisterForm(FlaskForm):
         return True
 
 
+class FirstAccessForm(FlaskForm):
+    email = StringField("Email", validators=[DataRequired(), Email()])
+    password = PasswordField(
+        "Crie sua senha", validators=[DataRequired(), Length(min=8)]
+    )
+    confirm = PasswordField(
+        "Confirmar senha", validators=[DataRequired(), EqualTo("password")]
+    )
+
+
 class ForgotForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email()])
 
