@@ -160,7 +160,13 @@ def create_app(config_class=Config):
             "admin_configured": admin_exists,
         }
 
-        return jsonify(payload), status_code
+        response = jsonify(payload)
+        response.status_code = status_code
+        # Publico e somente leitura: permite a tela de loading estatica
+        # (GitHub Pages) ler o status enquanto a loja acorda.
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     # Error handlers
     @app.errorhandler(404)
