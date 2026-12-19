@@ -2266,42 +2266,547 @@ small {
     font-size: 0.6rem;
   }
 }
-/* Natal SL Presentes: moderno, sofisticado e discreto (CSS/SVG leve). */
-.christmas-hero { isolation: isolate; }
-.christmas-hero::before,
-.christmas-catalog::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(212,175,55,.14), transparent 22rem),
-    radial-gradient(circle at 88% 12%, rgba(31,111,74,.16), transparent 24rem);
+/* ============================================================
+   NATAL PREMIUM — verde profundo, dourado champanhe e creme.
+   Composição editorial; sem emoji como enfeite e sem poluir.
+   ============================================================ */
+:root {
+  --pine-950: #04140d;
+  --pine-900: #072117;
+  --pine-800: #0b2d1e;
+  --pine-700: #123d29;
+  --pine-500: #2e6b4c;
+  --champagne: #e9cf8f;
+  --gold: #c9a45c;
+  --gold-deep: #8a6a2f;
+  --cream: #f7efdd;
+  --cream-dim: #d9d2bd;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 }
-.christmas-catalog { position: relative; }
-.christmas-catalog > .container { position: relative; z-index: 1; }
-.christmas-eyebrow { color: #d4af37; letter-spacing: .16em; text-transform: uppercase; }
-.christmas-garland { color: rgba(212,175,55,.72); width: min(720px, 92%); margin: 0 auto .5rem; pointer-events: none; }
-.christmas-hero .christmas-garland { position: absolute; top: .35rem; left: 50%; transform: translateX(-50%); z-index: 0; opacity: .8; }
+
+/* A navegação entra no clima só nas páginas natalinas. */
+body:has(.christmas-hero) .navbar-top,
+body:has(.christmas-catalog) .navbar-top {
+  background: rgba(4, 20, 13, .94);
+  border-bottom: 1px solid rgba(201, 164, 92, .28);
+}
+body:has(.christmas-hero) .navbar-bottom,
+body:has(.christmas-catalog) .navbar-bottom {
+  background: rgba(7, 33, 23, .96);
+  border-bottom: 1px solid rgba(201, 164, 92, .18);
+}
+body:has(.christmas-hero) .logo,
+body:has(.christmas-catalog) .logo { color: var(--cream); letter-spacing: .14em; }
+body:has(.christmas-hero) .categories-list li a.active-category,
+body:has(.christmas-catalog) .categories-list li a.active-category {
+  background: linear-gradient(135deg, #e9cf8f, #c9a45c);
+  color: #17251b !important;
+  box-shadow: 0 6px 18px rgba(201, 164, 92, .22);
+}
+body:has(.christmas-hero) .cart-btn,
+body:has(.christmas-catalog) .cart-btn {
+  background: rgba(201, 164, 92, .1);
+  border-color: rgba(201, 164, 92, .55);
+  color: var(--champagne);
+}
+body:has(.christmas-hero) .cart-count,
+body:has(.christmas-catalog) .cart-count { background: var(--gold); color: #17251b; }
+
+.christmas-kicker {
+  display: inline-flex; align-items: center; gap: .85rem;
+  color: var(--champagne); font-size: .72rem; font-weight: 700;
+  letter-spacing: .34em; text-transform: uppercase; white-space: nowrap;
+}
+.christmas-kicker > span {
+  width: 2.6rem; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.christmas-kicker > span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+
+.christmas-snow {
+  position: absolute; inset: -12% 0; z-index: 2; pointer-events: none; opacity: .5;
+  background-image:
+    radial-gradient(circle, rgba(255,250,235,.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(233,207,143,.75) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle, rgba(255,255,255,.55) 0 .8px, transparent 1.4px);
+  background-size: 190px 190px, 270px 270px, 130px 130px;
+  background-position: 12px 30px, 90px 10px, 45px 80px;
+  animation: christmas-snow-drift 26s linear infinite;
+}
+@keyframes christmas-snow-drift {
+  from { transform: translate3d(0,-2%,0); }
+  to { transform: translate3d(1.2%,4%,0); }
+}
+
+.christmas-garland {
+  position: relative; z-index: 4; width: min(680px, 88%);
+  margin: 0 auto; pointer-events: none;
+}
 .christmas-garland svg { width: 100%; height: auto; display: block; }
-.christmas-garland .garland-ornaments circle { fill: rgba(155,35,55,.88); stroke: rgba(212,175,55,.9); }
-.christmas-garland .garland-stars path { fill: rgba(212,175,55,.9); }
-.btn-christmas { background: linear-gradient(135deg, #14532d, #7f1d2d); color: #fff; border: 1px solid rgba(212,175,55,.55); }
-.btn-christmas:hover { color: #fff; filter: brightness(1.08); }
-/* Apresentação própria das imagens no Natal: moldura/fundo, sem tocar na embalagem. */
-.christmas-catalog .card-neo { border-color: rgba(212,175,55,.28); }
+
+/* ---------- Hero editorial da home ---------- */
+.christmas-hero {
+  min-height: min(760px, calc(100svh - 118px));
+  margin-top: 0; padding: clamp(4.5rem, 9vw, 7.5rem) 0 3.2rem;
+  text-align: left; align-items: stretch; justify-content: center;
+  isolation: isolate; background: var(--pine-950);
+}
+.christmas-hero__media {
+  position: absolute; inset: 0; z-index: 0;
+  background: url("../images/natal-premium-hero.svg") right center / cover no-repeat;
+  transform: scale(1.015);
+}
+.christmas-hero__veil {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(3,17,11,.97) 0%, rgba(4,24,15,.9) 38%, rgba(4,24,15,.42) 63%, rgba(4,24,15,.08) 100%),
+    linear-gradient(0deg, rgba(3,17,11,.72), transparent 38%),
+    radial-gradient(circle at 18% 24%, rgba(233,207,143,.13), transparent 24rem);
+}
+.christmas-hero__inner { position: relative; z-index: 3; width: 100%; }
+.christmas-hero__copy { max-width: 640px; padding-left: clamp(0rem, 2vw, 1.5rem); }
+.christmas-hero h1 {
+  margin: 1.35rem 0 1.4rem; color: var(--cream);
+  font-family: var(--serif); font-size: clamp(3.7rem, 7.4vw, 6.9rem);
+  font-weight: 500; line-height: .94; letter-spacing: -.025em;
+  text-wrap: balance; text-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+.christmas-hero h1 em {
+  color: var(--champagne); font-style: italic; font-weight: 500;
+}
+.christmas-hero p.lead {
+  max-width: 560px; margin: 0; color: rgba(247,239,221,.84);
+  font-size: clamp(1.02rem, 1.5vw, 1.18rem); line-height: 1.75; font-weight: 400;
+}
+.christmas-hero__actions { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 2.25rem; }
+.btn-christmas-gold {
+  border-radius: 999px; padding-inline: 1.65rem;
+  background: linear-gradient(135deg, #f2dda6 0%, #d9b96f 48%, #b98f45 100%);
+  color: #1b2a1e; border: 1px solid rgba(255,243,207,.65);
+  box-shadow: 0 14px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.65);
+  letter-spacing: .015em;
+}
+.btn-christmas-gold:hover { color: #102017; transform: translateY(-2px); filter: brightness(1.045); }
+.btn-christmas-outline {
+  border-radius: 999px; padding-inline: 1.55rem;
+  background: rgba(4,20,13,.28); color: var(--cream);
+  border: 1px solid rgba(247,239,221,.48); backdrop-filter: blur(8px);
+}
+.btn-christmas-outline:hover { color: #fff; border-color: var(--champagne); background: rgba(201,164,92,.14); }
+.christmas-hero__note {
+  margin-top: 1.35rem; color: rgba(233,207,143,.82);
+  font-size: .78rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+}
+.christmas-hero .christmas-garland { margin-top: clamp(2.6rem, 6vw, 4.5rem); }
+
+/* Botão Natal nas ocasiões/filtros. */
+.btn-christmas {
+  background: linear-gradient(135deg, #123d29, #072117);
+  color: var(--cream); border: 1px solid rgba(201,164,92,.72);
+  box-shadow: inset 0 0 0 1px rgba(233,207,143,.12), 0 8px 22px rgba(0,0,0,.2);
+  letter-spacing: .04em;
+}
+.btn-christmas:hover { color: #fff8e8; border-color: var(--champagne); transform: translateY(-1px); }
+
+/* ---------- Vitrine da coleção ---------- */
+.christmas-catalog {
+  position: relative; padding-top: 2.2rem;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(46,107,76,.2), transparent 30rem),
+    radial-gradient(circle at 94% 12%, rgba(201,164,92,.1), transparent 26rem),
+    linear-gradient(180deg, #061b12 0%, #0a0d0b 34%, var(--bg) 100%);
+}
+.christmas-catalog > .container { position: relative; z-index: 1; }
+.christmas-collection-head {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end;
+  margin-bottom: 2rem; padding: clamp(2.4rem, 6vw, 4.8rem);
+  border: 1px solid rgba(201,164,92,.42); border-radius: 28px;
+  background: var(--pine-900);
+  box-shadow: 0 30px 80px rgba(0,0,0,.38), inset 0 0 0 1px rgba(247,239,221,.05);
+}
+.christmas-collection-head::after {
+  content: ""; position: absolute; inset: 12px; z-index: 3; pointer-events: none;
+  border: 1px solid rgba(233,207,143,.22); border-radius: 20px;
+}
+.christmas-collection-head__media {
+  position: absolute; inset: 0; z-index: 0;
+  background: url("../images/natal-premium-hero.svg") right 38% / cover no-repeat;
+}
+.christmas-collection-head__media::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3,17,11,.97) 0%, rgba(4,24,15,.88) 45%, rgba(4,24,15,.3) 78%, rgba(4,24,15,.12)),
+    linear-gradient(0deg, rgba(3,17,11,.68), transparent 55%);
+}
+.christmas-collection-head__copy { position: relative; z-index: 4; max-width: 650px; }
+.christmas-collection-head h1 {
+  margin: 1.05rem 0 .9rem; color: var(--cream);
+  font-family: var(--serif); font-size: clamp(3.2rem, 6.5vw, 5.7rem);
+  font-weight: 500; line-height: .95; letter-spacing: -.025em;
+}
+.christmas-collection-head h1 em { color: var(--champagne); font-style: italic; }
+.christmas-collection-head p {
+  max-width: 590px; margin: 0; color: rgba(247,239,221,.82);
+  font-size: 1rem; line-height: 1.72;
+}
+.christmas-collection-head__meta {
+  display: inline-flex; align-items: baseline; gap: .45rem; margin-top: 1.45rem;
+  padding-top: 1rem; border-top: 1px solid rgba(201,164,92,.4);
+  color: var(--cream-dim); font-size: .78rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+}
+.christmas-collection-head__meta strong {
+  color: var(--champagne); font-family: var(--serif);
+  font-size: 2rem; font-weight: 600; letter-spacing: 0; line-height: 1;
+}
+.christmas-collection-head .christmas-garland { margin-top: 2.2rem; }
+
+.christmas-catalog .catalog-toolbar {
+  padding: 1rem 1.15rem; border: 1px solid rgba(201,164,92,.2);
+  border-radius: 18px; background: rgba(7,33,23,.58); backdrop-filter: blur(10px);
+}
+.christmas-catalog .sort-selector {
+  background: rgba(247,239,221,.05); border: 1px solid rgba(201,164,92,.2);
+}
+.christmas-catalog .form-select.bg-dark {
+  background-color: #0b2d1e !important; color: var(--cream);
+  border-color: rgba(201,164,92,.38);
+}
+.christmas-catalog .btn-ghost { border-color: rgba(201,164,92,.28); color: var(--cream-dim); }
+.christmas-catalog .btn-ghost:hover { border-color: var(--champagne); color: var(--cream); background: rgba(201,164,92,.1); }
+.christmas-catalog .btn-neon {
+  background: linear-gradient(135deg, #e9cf8f, #c9a45c); color: #1b2a1e;
+  box-shadow: 0 8px 22px rgba(201,164,92,.18);
+}
+.christmas-catalog a { color: var(--champagne); }
+.christmas-catalog .pagination .page-link {
+  color: var(--cream) !important; border-color: rgba(201,164,92,.32) !important;
+}
+.christmas-catalog .pagination .active .page-link {
+  background: linear-gradient(135deg, #e9cf8f, #c9a45c) !important;
+  color: #1b2a1e !important; border-color: var(--gold) !important;
+}
+
+/* Cards da coleção: moldura fina, passe-partout creme e tipografia calma. */
+.christmas-catalog .card-neo {
+  position: relative; border-radius: 20px;
+  background: linear-gradient(165deg, #10251b 0%, #0a1711 62%, #07110c 100%);
+  border: 1px solid rgba(201,164,92,.34);
+  box-shadow: 0 18px 44px rgba(0,0,0,.28);
+}
+.christmas-catalog .card-neo::after {
+  content: ""; position: absolute; inset: 7px; z-index: 3; pointer-events: none;
+  border: 1px solid rgba(233,207,143,.13); border-radius: 15px;
+}
+.christmas-catalog .card-neo:hover {
+  transform: translateY(-6px); border-color: rgba(233,207,143,.78);
+  box-shadow: 0 26px 58px rgba(0,0,0,.42), 0 0 0 1px rgba(233,207,143,.12);
+}
 .christmas-catalog .card-neo .img-wrap {
-  position: relative; padding: .65rem;
-  background: linear-gradient(145deg, rgba(20,83,45,.20), rgba(127,29,45,.16)), var(--bg-2);
-  box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+  margin: .72rem .72rem 0; padding: .55rem; border-radius: 15px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,.9), transparent 58%),
+    linear-gradient(160deg, #fbf4e2, #eadfc4);
+  box-shadow: inset 0 0 0 1px rgba(138,106,47,.24);
 }
-.christmas-catalog .card-neo .img-wrap img { border-radius: calc(var(--radius) - 4px); }
+.christmas-catalog .card-neo .img-wrap img {
+  border-radius: 11px; object-fit: contain; mix-blend-mode: multiply;
+}
+.christmas-catalog .card-neo:hover .img-wrap img { transform: scale(1.025); }
+.christmas-catalog .card-neo .body { padding: 1.15rem 1.25rem 1.3rem; }
+.christmas-catalog .card-neo .title {
+  color: var(--cream); font-family: var(--serif);
+  font-size: 1.22rem; font-weight: 600; line-height: 1.18; letter-spacing: .005em;
+}
+.christmas-catalog .card-neo .price {
+  color: var(--champagne); font-family: var(--serif);
+  font-size: 1.48rem; font-weight: 600; letter-spacing: .01em;
+}
+.christmas-catalog .card-neo .btn-outline-neon {
+  color: var(--cream); border-color: rgba(201,164,92,.62);
+  background: rgba(201,164,92,.07); border-radius: 999px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+.christmas-catalog .card-neo .btn-outline-neon:hover {
+  color: #1b2a1e; background: linear-gradient(135deg, #e9cf8f, #c9a45c);
+  border-color: var(--champagne);
+}
+
+/* Selo de encomenda: etiqueta de boutique, não adesivo promocional. */
 .encomenda-badge {
-  position: absolute; top: 10px; right: 10px; z-index: 10;
-  background: rgba(20,83,45,.94); color: #fff; border: 1px solid rgba(212,175,55,.65);
-  padding: .3rem .7rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .08em;
+  position: absolute; top: 18px; right: 18px; z-index: 10;
+  padding: .42rem .72rem .38rem; border-radius: 999px;
+  background: rgba(4,20,13,.88); color: var(--champagne);
+  border: 1px solid rgba(233,207,143,.72);
+  box-shadow: 0 10px 24px rgba(0,0,0,.28), inset 0 0 0 1px rgba(247,239,221,.08);
+  backdrop-filter: blur(8px);
+  font-size: .62rem; font-weight: 800; letter-spacing: .22em; text-indent: .22em;
 }
-.badge-encomenda, .encomenda-note { color: #7ee2ae; font-weight: 600; }
+.badge-encomenda, .encomenda-note {
+  color: #b9d6c2; font-size: .78rem; font-weight: 600; line-height: 1.45;
+}
+.christmas-catalog .encomenda-note {
+  color: rgba(217,210,189,.82); font-size: .72rem; font-weight: 500;
+  letter-spacing: .025em;
+}
+.christmas-placeholder {
+  background: radial-gradient(circle at 50% 32%, #17452f, #05170f 72%) !important;
+  color: var(--champagne) !important; border: 1px solid rgba(201,164,92,.42);
+}
+
 .pix-qr { background: #fff; padding: 12px; border-radius: 16px; max-width: 100%; height: auto; }
-@media (max-width: 576px) {
-  .christmas-hero .christmas-garland { top: 0; opacity: .55; }
-  .christmas-catalog .card-neo .img-wrap { padding: .4rem; }
+
+@media (max-width: 991px) {
+  .christmas-hero { min-height: 720px; }
+  .christmas-hero__media { background-position: 68% center; }
+  .christmas-hero__veil {
+    background:
+      linear-gradient(90deg, rgba(3,17,11,.96), rgba(4,24,15,.72) 58%, rgba(4,24,15,.24)),
+      linear-gradient(0deg, rgba(3,17,11,.82), transparent 48%);
+  }
+  .christmas-collection-head__media { background-position: 72% 38%; }
 }
-@media (prefers-reduced-motion: reduce) { .christmas-garland { opacity: .7; } }
+@media (max-width: 576px) {
+  .christmas-hero {
+    min-height: calc(100svh - 104px);
+    padding: 4.2rem 0 2.4rem;
+  }
+  .christmas-hero__media { background-position: 72% center; }
+  .christmas-hero__veil {
+    background:
+      linear-gradient(180deg, rgba(3,17,11,.92) 0%, rgba(4,24,15,.78) 48%, rgba(4,24,15,.34) 78%, rgba(3,17,11,.72)),
+      linear-gradient(90deg, rgba(3,17,11,.72), transparent 78%);
+  }
+  .christmas-hero__copy { padding-left: 0; }
+  .christmas-hero h1 { font-size: clamp(3.35rem, 16vw, 4.6rem); }
+  .christmas-hero__actions { flex-direction: column; align-items: stretch; max-width: 360px; }
+  .christmas-hero__actions .btn { width: 100%; }
+  .christmas-hero__note { line-height: 1.7; }
+  .christmas-collection-head {
+    min-height: 470px; padding: 2.2rem 1.45rem 2rem; border-radius: 22px;
+  }
+  .christmas-collection-head::after { inset: 8px; border-radius: 16px; }
+  .christmas-collection-head__media { background-position: 74% 36%; }
+  .christmas-collection-head__media::after {
+    background:
+      linear-gradient(180deg, rgba(3,17,11,.94), rgba(4,24,15,.8) 54%, rgba(4,24,15,.38)),
+      linear-gradient(90deg, rgba(3,17,11,.68), transparent 82%);
+  }
+  .christmas-catalog .card-neo .img-wrap { margin: .45rem .45rem 0; padding: .35rem; }
+  .christmas-catalog .card-neo .body { padding: .95rem; }
+  .christmas-catalog .card-neo .title { font-size: 1.05rem; }
+  .christmas-catalog .card-neo .price { font-size: 1.22rem; }
+  .encomenda-badge { top: 12px; right: 12px; padding: .34rem .55rem .3rem; font-size: .54rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow { animation: none; opacity: .32; }
+  .christmas-catalog .card-neo,
+  .christmas-catalog .card-neo .img-wrap img { transition: none; }
+}
+
+/* Correções do diagnóstico visual: paleta única, placeholders discretos,
+   cards enxutos e mobile sem cortes. */
+.search-icon-top svg, .nav-icon { width: 1.05rem; height: 1.05rem; display: block; }
+.cart-btn { gap: .45rem; }
+.stock-dot {
+  display: inline-block; width: .42rem; height: .42rem; margin-right: .42rem;
+  border-radius: 50%; background: #69b98a; box-shadow: 0 0 0 3px rgba(105,185,138,.16);
+  vertical-align: .08rem;
+}
+.empty-search-mark {
+  display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem;
+  border: 1px solid rgba(201,164,92,.55); border-radius: 50%;
+  color: var(--champagne); font-family: var(--serif); font-size: 1.65rem; letter-spacing: .08em;
+}
+body:has(.christmas-hero), body:has(.christmas-catalog) {
+  background: radial-gradient(circle at 12% 0%, rgba(46,107,76,.18), transparent 34rem), #06120d;
+}
+body:has(.christmas-hero) .section:not(.christmas-hero),
+body:has(.christmas-catalog) .section { color: var(--cream); }
+body:has(.christmas-hero) .section h2,
+body:has(.christmas-catalog) .section h2 {
+  color: var(--cream); font-family: var(--serif); font-weight: 600;
+  font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.01em;
+}
+body:has(.christmas-hero) .eyebrow,
+body:has(.christmas-catalog) .eyebrow { color: var(--gold); letter-spacing: .28em; }
+body:has(.christmas-hero) .text-muted,
+body:has(.christmas-catalog) .text-muted { color: rgba(217,210,189,.78) !important; }
+body:has(.christmas-hero) .btn-neon,
+body:has(.christmas-catalog) .btn-neon {
+  background: linear-gradient(135deg, #e9cf8f, #c9a45c); color: #1b2a1e;
+  box-shadow: 0 10px 26px rgba(201,164,92,.2);
+}
+body:has(.christmas-hero) .btn-ghost,
+body:has(.christmas-catalog) .btn-ghost {
+  color: var(--cream-dim); border-color: rgba(201,164,92,.3);
+}
+body:has(.christmas-hero) .btn-ghost:hover,
+body:has(.christmas-catalog) .btn-ghost:hover {
+  color: var(--cream); border-color: var(--champagne); background: rgba(201,164,92,.1);
+}
+body:has(.christmas-hero) footer,
+body:has(.christmas-catalog) footer {
+  background: #04140d !important; border-top: 1px solid rgba(201,164,92,.24) !important;
+  color: var(--cream-dim) !important;
+}
+/* Cards da home recebem o mesmo acabamento da coleção. */
+body:has(.christmas-hero) .card-neo {
+  position: relative; border-radius: 20px;
+  background: linear-gradient(165deg, #10251b, #07110c);
+  border: 1px solid rgba(201,164,92,.32); box-shadow: 0 18px 44px rgba(0,0,0,.28);
+}
+body:has(.christmas-hero) .card-neo:hover { border-color: rgba(233,207,143,.75); }
+body:has(.christmas-hero) .card-neo .img-wrap {
+  margin: .72rem .72rem 0; padding: .55rem; border-radius: 15px;
+  background: linear-gradient(160deg, #fbf4e2, #eadfc4);
+  box-shadow: inset 0 0 0 1px rgba(138,106,47,.24);
+}
+body:has(.christmas-hero) .card-neo .img-wrap img {
+  border-radius: 11px; object-fit: contain; mix-blend-mode: multiply;
+}
+body:has(.christmas-hero) .card-neo .title {
+  color: var(--cream); font-family: var(--serif); font-size: 1.2rem; font-weight: 600;
+}
+body:has(.christmas-hero) .card-neo .price {
+  color: var(--champagne); font-family: var(--serif); font-size: 1.45rem; font-weight: 600;
+}
+body:has(.christmas-hero) .card-neo .btn-outline-neon {
+  color: var(--cream); border-color: rgba(201,164,92,.62); border-radius: 999px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+/* Placeholder de foto: quatro recortes editoriais, sempre rotulado. */
+.christmas-photo-soon {
+  position: relative; width: 100%; height: 100%; min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .28rem; overflow: hidden; border-radius: 11px; text-align: center;
+  color: var(--cream); isolation: isolate;
+  background-image: linear-gradient(rgba(4,20,13,.58), rgba(4,20,13,.72)), url("../images/natal-premium-hero.svg");
+  background-size: cover;
+}
+.christmas-photo-soon::after {
+  content: ""; position: absolute; inset: 9px; border: 1px solid rgba(233,207,143,.42);
+  border-radius: 8px; pointer-events: none;
+}
+.christmas-photo-soon--0 { background-position: 72% 72%; }
+.christmas-photo-soon--1 { background-position: 88% 38%; }
+.christmas-photo-soon--2 { background-position: 42% 88%; }
+.christmas-photo-soon--3 { background-position: 96% 82%; }
+.christmas-photo-soon__monogram {
+  font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); line-height: 1;
+  color: var(--champagne); letter-spacing: .12em; text-indent: .12em;
+}
+.christmas-photo-soon__label {
+  font-size: .58rem; font-weight: 800; letter-spacing: .28em; text-indent: .28em;
+  text-transform: uppercase; color: rgba(247,239,221,.9);
+}
+.christmas-photo-soon__soon {
+  font-family: var(--serif); font-style: italic; font-size: .95rem; color: rgba(247,239,221,.76);
+}
+.christmas-catalog .encomenda-note, body:has(.christmas-hero) .encomenda-note {
+  font-size: .68rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(185,214,194,.86);
+}
+/* Filtros em trilho rolável: não empurram a vitrine no mobile. */
+.christmas-catalog [aria-label="Buscar por ocasião"] {
+  flex-wrap: nowrap !important; justify-content: flex-start !important;
+  overflow-x: auto; padding: .15rem .1rem .65rem; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.christmas-catalog [aria-label="Buscar por ocasião"]::-webkit-scrollbar { display: none; }
+.christmas-catalog [aria-label="Buscar por ocasião"] .btn { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .container { padding-inline: 1rem; }
+  .navbar-top { padding: .65rem 0; }
+  .navbar-top-content {
+    display: grid; grid-template-columns: auto 1fr auto; gap: .65rem;
+  }
+  .logo { font-size: 1.08rem; letter-spacing: .08em; }
+  .search-form-top { min-width: 0; max-width: none; }
+  .search-wrapper-top input { min-height: 40px; padding: .55rem .8rem .55rem 2.35rem; font-size: .82rem; }
+  .search-icon-top { left: 12px; }
+  .user-actions-top { gap: .4rem; }
+  .cart-btn { padding: .5rem .65rem; font-size: .78rem; }
+  .navbar-bottom .container { padding-inline: .35rem; }
+  .categories-list {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; padding-block: .35rem;
+  }
+  .categories-list::-webkit-scrollbar { display: none; }
+  .categories-list li { flex: 0 0 auto; }
+  .categories-list li a { padding: .48rem .72rem; font-size: .82rem; white-space: nowrap; }
+  .christmas-catalog { padding-top: 1rem; }
+  .christmas-catalog .catalog-toolbar { align-items: stretch !important; }
+  .christmas-catalog .sort-selector { width: 100%; display: flex; align-items: center; gap: .5rem; }
+  .christmas-catalog .sort-selector select { flex: 1; width: auto !important; }
+  body:has(.christmas-hero) .card-neo .img-wrap { margin: .45rem .45rem 0; padding: .35rem; }
+}
+@media (max-width: 420px) {
+  .logo { max-width: 4.6rem; overflow: hidden; text-overflow: ellipsis; }
+  .cart-btn { font-size: 0; }
+  .cart-btn .nav-icon { width: 1.2rem; height: 1.2rem; }
+  .cart-count { font-size: .68rem; }
+}
+
+/* Grade própria da vitrine (não depende só do Bootstrap) e fallback de foto. */
+.christmas-catalog .catalog-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.christmas-catalog .row.g-3,
+body:has(.christmas-hero) .section .row.g-3 {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem;
+}
+.christmas-catalog .row.g-3 > *, body:has(.christmas-hero) .section .row.g-3 > * { min-width: 0; }
+.card-neo .img-wrap.img-failed {
+  background-image: linear-gradient(rgba(4,20,13,.58), rgba(4,20,13,.72)), url("../images/natal-premium-hero.svg") !important;
+  background-size: cover !important; background-position: 78% 72% !important;
+}
+.card-neo .img-wrap.img-failed::before {
+  content: "SL\A COLEÇÃO DE NATAL\A Foto em breve";
+  white-space: pre-line; text-align: center; color: var(--champagne);
+  font-family: var(--serif); font-size: 1.55rem; line-height: 1.45; letter-spacing: .12em;
+}
+@media (max-width: 991px) {
+  .christmas-catalog .row.g-3, body:has(.christmas-hero) .section .row.g-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+  }
+}
+@media (max-width: 767px) {
+  .navbar-top-content {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "logo actions" "search search";
+    row-gap: .55rem;
+  }
+  .logo { grid-area: logo; max-width: none; overflow: visible; font-size: 1rem; letter-spacing: .1em; }
+  .user-actions-top { grid-area: actions; justify-self: end; }
+  .search-form-top { grid-area: search; order: unset; width: 100%; }
+  .christmas-catalog .row.g-3, body:has(.christmas-hero) .section .row.g-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem;
+  }
+  .christmas-catalog .catalog-toolbar { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 767px) {
+  .navbar-top-content { grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
+  .logo, .search-form-top, .search-wrapper-top, .search-wrapper-top input { min-width: 0; }
+  .search-form-top { max-width: 100%; }
+}
+body:has(.christmas-hero) .search-wrapper-top input,
+body:has(.christmas-catalog) .search-wrapper-top input {
+  background: rgba(247,239,221,.06); border-color: rgba(201,164,92,.34); color: var(--cream);
+}
+body:has(.christmas-hero) .search-wrapper-top input:focus,
+body:has(.christmas-catalog) .search-wrapper-top input:focus {
+  border-color: var(--champagne); box-shadow: 0 0 0 3px rgba(201,164,92,.16); background: rgba(247,239,221,.09);
+}
+.christmas-photo-soon--0 { background-size: 150%; background-position: 78% 82%; }
+.christmas-photo-soon--1 { background-size: 210%; background-position: 96% 42%; }
+.christmas-photo-soon--2 { background-size: 190%; background-position: 18% 96%; }
+.christmas-photo-soon--3 { background-size: 165%; background-position: 92% 96%; }
+.christmas-photo-soon--1 .christmas-photo-soon__monogram { font-size: clamp(2.6rem,5vw,4rem); }
+.christmas-photo-soon--2 { align-items: flex-start; padding-left: 12%; text-align: left; }
+.christmas-photo-soon--3 { justify-content: flex-end; padding-bottom: 14%; }
+.christmas-catalog .row.g-3 > *:nth-child(4n+2) .img-wrap.img-failed { background-position: 96% 42% !important; background-size: 210% !important; }
+.christmas-catalog .row.g-3 > *:nth-child(4n+3) .img-wrap.img-failed { background-position: 18% 96% !important; background-size: 190% !important; }
+.christmas-catalog .row.g-3 > *:nth-child(4n) .img-wrap.img-failed { background-position: 92% 96% !important; background-size: 165% !important; }

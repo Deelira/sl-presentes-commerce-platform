@@ -1,27 +1,20 @@
 {% extends "base.html" %} {% block content %}
-<section class="hero christmas-hero">
-  <div class="container position-relative" style="z-index: 1">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-6">
-        <span class="eyebrow christmas-eyebrow">Coleção de Natal</span>
-        <h1 class="mt-3">
-          Presentes <span class="grad">SELECIONADOS</span> para o seu Natal.
-        </h1>
-        <p class="lead mt-3">
-          Entrega para todo o Brasil e atendimento direto.
-        </p>
-        <div class="d-flex gap-2 mt-4">
-          <a href="{{ url_for('shop.products', ocasiao='natal') }}" class="btn btn-neon btn-lg">Ver presentes de Natal</a>
-          <a href="{{ url_for('shop.products') }}" class="btn btn-ghost btn-lg">Explorar produtos</a>
-        </div>
+<section class="hero christmas-hero" aria-labelledby="natal-hero-title">
+  <div class="christmas-hero__media" aria-hidden="true"></div>
+  <div class="christmas-hero__veil" aria-hidden="true"></div>
+  <div class="christmas-snow" aria-hidden="true"></div>
+  <div class="container christmas-hero__inner">
+    <div class="christmas-hero__copy">
+      <span class="christmas-kicker"><span></span>Coleção de Natal<span></span></span>
+      <h1 id="natal-hero-title">O Natal,<br><em>presenteado</em> com beleza.</h1>
+      <p class="lead">Kits Natura e O Boticário selecionados para encantar — com o cuidado e o atendimento direto da SL Presentes.</p>
+      <div class="christmas-hero__actions">
+        <a href="{{ url_for('shop.products', ocasiao='natal') }}" class="btn btn-christmas-gold btn-lg">Ver a coleção de Natal</a>
+        <a href="{{ url_for('shop.products') }}" class="btn btn-christmas-outline btn-lg">Explorar a loja</a>
       </div>
-      <div class="col-lg-6">
-        <img src="/static/images/uploads/SL Presentes Logo Modernizada.png" alt="Imagem de destaque"
-          class="img-fluid" />
-      </div>
+      <p class="christmas-hero__note">Kits sob encomenda · disponibilidade e prazo confirmados com Socorro Lira</p>
     </div>
-    <div class="glow"></div>
-    {% include "partials/christmas_garland.html" %}
+  </div>
 </section>
 
 {% if ocasioes %}

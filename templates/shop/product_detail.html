@@ -16,7 +16,7 @@
             {% else %}
             <div class="placeholder-img christmas-placeholder"
               style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #f0f0f0;">
-              ⚡</div>
+              SL</div>
             {% endif %}
 
             <!-- BADGE DE ESGOTADO -->
@@ -38,14 +38,14 @@
       <!-- STATUS DO ESTOQUE -->
       <div class="stock-status mb-3">
         {% if product.is_encomenda %}
-        <span class="badge-stock">🎄 Sob encomenda — confirmar disponibilidade e prazo com Socorro Lira no WhatsApp antes do pagamento</span>
+        <span class="badge-stock">Sob encomenda — confirmar disponibilidade e prazo com Socorro Lira no WhatsApp antes do pagamento</span>
         {% elif product.stock > 0 %}
         <span class="badge-stock">
-          ✅ Em estoque - {{ product.stock }} unidade{% if product.stock != 1 %}s{% endif %} disponível{% if
+          Em estoque - {{ product.stock }} unidade{% if product.stock != 1 %}s{% endif %} disponível{% if
           product.stock != 1 %}is{% endif %}
         </span>
         {% else %}
-        <span class="badge-soldout">❌ Indisponível</span>
+        <span class="badge-soldout">Indisponível</span>
         {% endif %}
       </div>
 
@@ -62,11 +62,11 @@
             <button type="button" class="btn btn-ghost" data-qty-plus>+</button>
           </div>
           <button type="submit" class="btn btn-neon btn-lg">
-            🛒 Adicionar ao carrinho
+            Adicionar ao carrinho
           </button>
         </div>
       </form>
-      <p class="text-muted small mt-3">🎁 Vai presentear? No carrinho você monta o kit presenteável e escreve o cartão de mensagem.</p>
+      <p class="text-muted small mt-3">Vai presentear? No carrinho você monta o kit presenteável e escreve o cartão de mensagem.</p>
       {% else %}
       <p class="text-muted mt-2 small">
         Este produto está temporariamente indisponível — mas a gente te avisa quando voltar.
