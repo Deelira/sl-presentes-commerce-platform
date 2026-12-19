@@ -14,6 +14,13 @@ class User(db.Model, UserMixin):
     cpf = db.Column(db.String(14), nullable=True)  # Campo CPF adicionado
     role = db.Column(db.String(20), default="cliente", nullable=False)  # admin / cliente
     is_active_flag = db.Column(db.Boolean, default=True)
+    # Primeiro acesso da administradora: enquanto pendente, a senha atual
+    # nao serve para entrar; ela cadastra a propria senha uma unica vez.
+    # password_setup_completed_at impede reabrir o primeiro acesso depois.
+    password_setup_pending = db.Column(
+        db.Boolean, default=False, nullable=False, server_default=db.false()
+    )
+    password_setup_completed_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     orders = db.relationship("Order", backref="user", lazy=True)
