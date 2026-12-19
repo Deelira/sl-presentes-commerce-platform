@@ -222,6 +222,10 @@ def create_app(config_class=Config):
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE orders ALTER COLUMN user_id DROP NOT NULL"))
                 conn.execute(text("ALTER TABLE orders ALTER COLUMN cpf DROP NOT NULL"))
+                conn.execute(text(
+                    "ALTER TABLE products ADD COLUMN IF NOT EXISTS "
+                    "fulfillment_type VARCHAR(20) NOT NULL DEFAULT 'estoque'"
+                ))
         # Catálogo: importar com python import_catalogo.py.
         # No Render Free, executar uma vez pelo Build Command e reverter depois.
 

@@ -11,6 +11,7 @@
       <!-- 🔥 BADGE DE ESGOTADO (adicionado) -->
       {% if p.stock <= 0 %} <div class="soldout-badge">ESGOTADO
     </div>
+    {% elif p.is_encomenda %} <div class="encomenda-badge">ENCOMENDA</div>
     {% endif %}
 
     <!-- Badge de Mais Vendido -->
@@ -30,7 +31,9 @@
   <div class="title">{{ p.name }}</div>
 
   <!-- 🔥 INDICADOR DE ESTOQUE (adicionado) -->
-  {% if p.stock > 0 %}
+  {% if p.is_encomenda %}
+  <div class="encomenda-note mt-1 mb-1">Sob encomenda — confirmar prazo no WhatsApp</div>
+  {% elif p.stock > 0 %}
   <div class="in-stock mt-1 mb-1">
     ✅ Em estoque
   </div>

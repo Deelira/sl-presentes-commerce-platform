@@ -14,7 +14,7 @@
             <img src="{{ product.image_url }}" alt="{{ product.name }}"
               style="width: 100%; height: 100%; object-fit: cover; display: block;">
             {% else %}
-            <div class="placeholder-img"
+            <div class="placeholder-img christmas-placeholder"
               style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #f0f0f0;">
               ⚡</div>
             {% endif %}
@@ -37,7 +37,9 @@
 
       <!-- STATUS DO ESTOQUE -->
       <div class="stock-status mb-3">
-        {% if product.stock > 0 %}
+        {% if product.is_encomenda %}
+        <span class="badge-stock">🎄 Sob encomenda — confirmar disponibilidade e prazo no WhatsApp antes do pagamento</span>
+        {% elif product.stock > 0 %}
         <span class="badge-stock">
           ✅ Em estoque - {{ product.stock }} unidade{% if product.stock != 1 %}s{% endif %} disponível{% if
           product.stock != 1 %}is{% endif %}

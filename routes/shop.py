@@ -33,7 +33,7 @@ OCASIOES = [
     {"slug": "dia-dos-namorados", "nome": "Dia dos Namorados",
      "termos": ["namorados", "romântico", "romantico", "doce", "egeo", "parfum"]},
     {"slug": "natal", "nome": "Natal",
-     "termos": ["natal", "kit", "presente", "colônia", "colonia"]},
+     "termos": ["Coleção Natal 2026 SL Presentes"]},
     {"slug": "amigo-secreto", "nome": "Amigo secreto",
      "termos": ["amigo secreto", "presente", "kit", "colônia", "colonia", "perfume"]},
     {"slug": "para-ele", "nome": "Para ele",
@@ -191,6 +191,7 @@ def products():
         nav_categories=nav_categories,
         ocasioes=OCASIOES,
         ocasiao_atual=ocasiao_atual,
+        is_christmas=(ocasiao_slug == "natal" or "natal" in q.lower()),
     )
 
 
