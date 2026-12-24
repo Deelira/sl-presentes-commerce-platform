@@ -3,7 +3,15 @@
 {% block content %}
 <section class="section">
   <div class="container">
-    <h1 class="mb-4">Seu carrinho</h1>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <h1 class="mb-0">Seu carrinho</h1>
+      {% if items %}
+      <button type="button" class="btn btn-ghost btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#presenteModal" id="presenteBtn">
+        🎁 Vai presentear? <span class="text-muted">Kit + cartão de mensagem</span>
+        <span id="presenteOk" class="d-none" style="color:#37d67a;">✓</span>
+      </button>
+      {% endif %}
+    </div>
     {% if items %}
 
     <!-- Lista de produtos responsiva com borda estilo card-neo -->
@@ -62,13 +70,6 @@
     <!-- Presentear: botão discreto que abre o modal do kit + cartão -->
     <form action="{{ url_for('cart.whatsapp') }}" method="post" id="pedidoForm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="text-center mt-4">
-        <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#presenteModal" id="presenteBtn">
-          🎁 Vai presentear? <span class="text-muted">Kit + cartão de mensagem</span>
-          <span id="presenteOk" class="d-none" style="color:#37d67a;">✓</span>
-        </button>
-      </div>
-
       <div class="modal fade" id="presenteModal" tabindex="-1" aria-labelledby="presenteModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
