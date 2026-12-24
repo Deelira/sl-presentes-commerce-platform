@@ -99,6 +99,20 @@
       </div>
     </form>
     <script>
+      // O modal precisa ficar no nível do <body>: dentro do <main class="fade-up">
+      // (animação com fill "both" cria stacking context), o backdrop do Bootstrap
+      // — anexado ao body — cobre o modal, que abre esmaecido e não fecha.
+      // Os campos ganham form="pedidoForm" pra continuarem sendo enviados
+      // junto do pedido mesmo fora do <form>.
+      (function () {
+        var modal = document.getElementById('presenteModal');
+        if (modal && modal.parentNode !== document.body) {
+          modal.querySelectorAll('input, textarea, select').forEach(function (el) {
+            el.setAttribute('form', 'pedidoForm');
+          });
+          document.body.appendChild(modal);
+        }
+      })();
       // Mostra o ✓ no botão quando kit ou cartão estiverem preenchidos.
       (function () {
         var ok = document.getElementById('presenteOk');
