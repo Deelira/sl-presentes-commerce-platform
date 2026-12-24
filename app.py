@@ -20,6 +20,37 @@ from models.user import User
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
+def _init_sentry():
+    """Liga o Sentry sem nunca derrubar a loja.
+
+    DSN publico do projeto sl-presentes como padrao; SENTRY_DSN no
+    ambiente sobrescreve, e SENTRY_DSN vazio desliga. Se o pacote nao
+    estiver instalado ou o Sentry cair, a loja segue normal.
+    """
+    dsn = os.environ.get(
+        "SENTRY_DSN",
+        "https://251d911777fcde1f14def578067dd696@o4512654236450816.ingest.us.sentry.io/4512654247723008",
+    ).strip()
+    if not dsn:
+        return
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.flask import FlaskIntegration
+
+        sentry_sdk.init(
+            dsn=dsn,
+            integrations=[FlaskIntegration()],
+            traces_sample_rate=0.1,
+            send_default_pii=False,
+            environment=os.environ.get("SENTRY_ENVIRONMENT", "production"),
+        )
+    except Exception:
+        logger.warning("Sentry nao inicializado; loja segue sem ele.", exc_info=True)
+
+
+_init_sentry()
+
 login_manager = LoginManager()
 
 mail = Mail()

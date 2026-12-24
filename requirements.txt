@@ -28,3 +28,4 @@ pillow==10.4.0
 requests==2.34.2
 psycopg2-binary==2.9.10
 qrcode==8.2
+sentry-sdk[flask]>=2.0,<3
