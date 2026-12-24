@@ -59,6 +59,17 @@
     window.addEventListener('resize', ajustarNavbar);
   </script>
 
+  <script data-metrica-sistema="sl-presents">
+  (function(){var S="sl-presents",U="https://xlwtwfnfkpsuktjhlraf.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
+  window.metricaSistema=function(t){try{fetch(U+"/rest/v1/rpc/registrar_metrica_sistema",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_sistema:S,p_tipo:t}),keepalive:true}).catch(function(){})}catch(e){}};
+  var adm=/\/(admin|auth)(\/|$)/.test(location.pathname);
+  if(!adm){var k="metrica-visita-"+S;try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");metricaSistema("visita")}}catch(e){metricaSistema("visita")}}
+  document.addEventListener("submit",function(e){var f=e.target;if(!f||!f.action)return;var a=f.getAttribute("action")||"";
+  if(a.indexOf("/cart/add")>=0){metricaSistema("produto_adicionado");var dk="metrica-carrinho-"+S;try{if(!sessionStorage.getItem(dk)){sessionStorage.setItem(dk,"1");metricaSistema("carrinho_criado")}}catch(x){}}
+  if(f.id==="pedidoForm"||a.indexOf("/cart/whatsapp")>=0)metricaSistema("pedido_finalizado");
+  },true);
+  })();
+  </script>
 </body>
 
 </html>
