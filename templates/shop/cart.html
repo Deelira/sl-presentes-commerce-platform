@@ -59,27 +59,61 @@
       {% endfor %}
     </div>
 
-    <!-- Kit presenteável + cartão de mensagem -->
+    <!-- Presentear: botão discreto que abre o modal do kit + cartão -->
     <form action="{{ url_for('cart.whatsapp') }}" method="post" id="pedidoForm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="card-neo mt-4 p-3 p-sm-4">
-        <h6 class="text-muted mb-3 text-center">🎁 Vai presentear? Monte o kit</h6>
-        <div class="d-flex flex-column gap-2" style="max-width:520px;margin:0 auto;text-align:left">
-          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="" {% if not presente.get('kit') %}checked{% endif %}> Sem kit, só os produtos</label>
-          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Caixa presenteável com laço" {% if presente.get('kit') == 'Caixa presenteável com laço' %}checked{% endif %}> Caixa presenteável com laço <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
-          <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Sacola presenteável com papel de seda" {% if presente.get('kit') == 'Sacola presenteável com papel de seda' %}checked{% endif %}> Sacola presenteável com papel de seda <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
-        </div>
-        <h6 class="text-muted mt-4 mb-3 text-center">💌 Cartão de mensagem (grátis)</h6>
-        <div style="max-width:520px;margin:0 auto">
-          <div class="row g-2">
-            <div class="col-12 col-sm-6"><input class="form-control" name="cartao_para" maxlength="60" placeholder="Para quem é?" value="{{ presente.get('cartao_para','') }}"></div>
-            <div class="col-12 col-sm-6"><input class="form-control" name="cartao_de" maxlength="60" placeholder="Quem está presenteando?" value="{{ presente.get('cartao_de','') }}"></div>
+      <div class="text-center mt-4">
+        <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#presenteModal" id="presenteBtn">
+          🎁 Vai presentear? <span class="text-muted">Kit + cartão de mensagem</span>
+          <span id="presenteOk" class="d-none" style="color:#37d67a;">✓</span>
+        </button>
+      </div>
+
+      <div class="modal fade" id="presenteModal" tabindex="-1" aria-labelledby="presenteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="presenteModalLabel">🎁 Vai presentear?</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body text-start">
+              <h6 class="text-muted mb-3">Monte o kit</h6>
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="" {% if not presente.get('kit') %}checked{% endif %}> Sem kit, só os produtos</label>
+                <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Caixa presenteável com laço" {% if presente.get('kit') == 'Caixa presenteável com laço' %}checked{% endif %}> Caixa presenteável com laço <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
+                <label class="d-flex gap-2 align-items-center"><input type="radio" name="kit" value="Sacola presenteável com papel de seda" {% if presente.get('kit') == 'Sacola presenteável com papel de seda' %}checked{% endif %}> Sacola presenteável com papel de seda <span class="text-muted small">(valor a confirmar no WhatsApp)</span></label>
+              </div>
+              <h6 class="text-muted mt-4 mb-3">💌 Cartão de mensagem (grátis)</h6>
+              <div class="row g-2">
+                <div class="col-12 col-sm-6"><input class="form-control" name="cartao_para" maxlength="60" placeholder="Para quem é?" value="{{ presente.get('cartao_para','') }}"></div>
+                <div class="col-12 col-sm-6"><input class="form-control" name="cartao_de" maxlength="60" placeholder="Quem está presenteando?" value="{{ presente.get('cartao_de','') }}"></div>
+              </div>
+              <textarea class="form-control mt-2" name="cartao_mensagem" rows="3" maxlength="300" placeholder="Escreva a mensagem do cartão…">{{ presente.get('cartao_mensagem','') }}</textarea>
+              <p class="text-muted small mt-2 mb-0">A gente escreve o cartão do seu jeito e coloca junto do presente.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-neon w-100" data-bs-dismiss="modal">Pronto</button>
+            </div>
           </div>
-          <textarea class="form-control mt-2" name="cartao_mensagem" rows="3" maxlength="300" placeholder="Escreva a mensagem do cartão…">{{ presente.get('cartao_mensagem','') }}</textarea>
-          <p class="text-muted small mt-2 mb-0 text-center">A gente escreve o cartão do seu jeito e coloca junto do presente.</p>
         </div>
       </div>
     </form>
+    <script>
+      // Mostra o ✓ no botão quando kit ou cartão estiverem preenchidos.
+      (function () {
+        var ok = document.getElementById('presenteOk');
+        function atualizar() {
+          var kit = document.querySelector('input[name="kit"]:checked');
+          var msg = document.querySelector('textarea[name="cartao_mensagem"]');
+          var para = document.querySelector('input[name="cartao_para"]');
+          var tem = (kit && kit.value) || (msg && msg.value.trim()) || (para && para.value.trim());
+          if (ok) ok.classList.toggle('d-none', !tem);
+        }
+        document.querySelectorAll('#presenteModal input, #presenteModal textarea')
+          .forEach(function (el) { el.addEventListener('input', atualizar); el.addEventListener('change', atualizar); });
+        atualizar();
+      })();
+    </script>
 
     <!-- Cupom demonstrável -->
     <div class="card-neo mt-4 p-3 p-sm-4">
