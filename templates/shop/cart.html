@@ -187,6 +187,9 @@
       </button>
     </div>
     <p class="text-muted small text-center mt-3">
+      Ao finalizar, os dados do pedido (itens e, se você preencher, nomes e mensagem do cartão) são enviados para a SL Presents atender você no WhatsApp, conforme a LGPD. Veja nossa <a href="{{ url_for('shop.privacidade') }}">Política de Privacidade</a>, os <a href="{{ url_for('shop.termos') }}">Termos de Uso</a> e a política de <a href="{{ url_for('shop.trocas') }}">Trocas e Reembolsos</a>.
+    </p>
+    <p class="text-muted small text-center mt-3">
       Sem criar conta: seu pedido fica reservado por 2 horas.
       {% if has_encomenda %}Como há item de encomenda, finalize diretamente com Socorro Lira no WhatsApp para confirmar disponibilidade e prazo antes de qualquer pagamento — inclusive dos itens em estoque deste pedido.{% elif pix_enabled %}No Pix, você paga direto no site e envia o comprovante no WhatsApp; se preferir, finalize diretamente com Socorro Lira no WhatsApp.{% else %}O pagamento é combinado diretamente com Socorro Lira no WhatsApp.{% endif %}
     </p>

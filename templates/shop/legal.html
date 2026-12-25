@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if pagina == 'privacidade' %}Privacidade{% elif pagina == 'termos' %}Termos de Uso{% else %}Trocas e Reembolsos{% endif %} — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section class="container py-4" style="max-width:820px">
+  {% if pagina == 'privacidade' %}
+  <h1 class="mb-3">Política de Privacidade</h1>
+  <p>A <strong>SL Presents</strong> é uma vitrine com pedido pelo WhatsApp da loja
+  (<a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a>).
+  Esta página explica, em linguagem simples, quais dados usamos e para quê, conforme a LGPD (Lei nº 13.709/2018).</p>
+  <h2 class="h5 mt-4">Quais dados coletamos</h2>
+  <ul>
+    <li><strong>Dados do pedido:</strong> itens do carrinho e, se você preencher, nomes e mensagem do cartão de presente. Eles são enviados para a loja quando você finaliza pelo WhatsApp (ou paga via Pix, quando essa opção estiver disponível).</li>
+    <li><strong>Conversa no WhatsApp:</strong> nome, telefone e o que você combinar na conversa (entrega, pagamento) são usados só para atender o seu pedido.</li>
+    <li><strong>Conta (opcional):</strong> se você criar conta, guardamos nome, e-mail e histórico de pedidos para você acompanhar suas compras. Dá para pedir sem conta.</li>
+    <li><strong>Cookies e armazenamento local:</strong> cookies essenciais de sessão/carrinho e uma cópia dos itens guardada no seu aparelho para recuperar o carrinho. Sem cookies de publicidade.</li>
+    <li><strong>Métricas e erros:</strong> contagem agregada e anônima de visitas/pedidos e registro técnico de erros do site, sem identificar você.</li>
+  </ul>
+  <h2 class="h5 mt-4">Para que usamos e com quem compartilhamos</h2>
+  <p>Usamos seus dados apenas para montar, confirmar, entregar e dar suporte ao pedido. Não vendemos dados pessoais.
+  Eles só passam pelos serviços necessários para a loja funcionar (hospedagem do site, WhatsApp e, quando usado, o meio de pagamento Pix).</p>
+  <h2 class="h5 mt-4">Seus direitos</h2>
+  <p>Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp da loja
+  (<a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a>) ou pelo e-mail slpresentes@gmail.com.
+  Guardamos os dados do pedido pelo tempo necessário para atendimento e obrigações legais/fiscais.</p>
+
+  {% elif pagina == 'termos' %}
+  <h1 class="mb-3">Termos de Uso</h1>
+  <p>A <strong>SL Presents</strong> é uma vitrine online: você monta o pedido aqui e confirma direto com a loja
+  pelo WhatsApp (<a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a>).
+  O atendimento é feito pela responsável da loja.</p>
+  <h2 class="h5 mt-4">Como funciona a compra</h2>
+  <ul>
+    <li>Montar o carrinho não fecha a compra: o pedido só se confirma quando a loja responder no WhatsApp confirmando itens, preço, disponibilidade e entrega/retirada combinadas.</li>
+    <li>O pagamento é combinado com a loja no WhatsApp; quando a opção Pix estiver disponível no site, você pode pagar por ela e enviar o comprovante na conversa.</li>
+    <li>Preços, promoções, cupons e estoque podem mudar e são confirmados no fechamento do pedido. Item de encomenda depende de confirmação de disponibilidade e prazo antes de qualquer pagamento.</li>
+    <li>Produtos sinalizados como demonstração/exemplo na vitrine não estão à venda.</li>
+  </ul>
+  <h2 class="h5 mt-4">Entrega</h2>
+  <p>Forma, prazo e eventual custo de entrega ou retirada são combinados com a loja no WhatsApp antes do fechamento do pedido.</p>
+  <h2 class="h5 mt-4">Contato da loja</h2>
+  <p>WhatsApp: <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a> · E-mail: slpresentes@gmail.com.
+  Dados cadastrais completos da loja são informados no atendimento e nos documentos da compra.</p>
+  <p>Veja também a <a href="{{ url_for('shop.privacidade') }}">Política de Privacidade</a> e a política de
+  <a href="{{ url_for('shop.trocas') }}">Trocas e Reembolsos</a>.</p>
+
+  {% else %}
+  <h1 class="mb-3">Trocas, Devoluções e Reembolsos</h1>
+  <p>Quer trocar ou devolver? Chama a SL Presents no WhatsApp
+  (<a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a>) que a gente resolve com você.</p>
+  <h2 class="h5 mt-4">Arrependimento (compra à distância)</h2>
+  <p>Em compra fechada fora da loja física (site/WhatsApp), você pode desistir em até <strong>7 dias corridos</strong>
+  do recebimento do produto, conforme o art. 49 do Código de Defesa do Consumidor, com reembolso do valor pago.
+  O produto deve ser devolvido sem uso e, quando aplicável, lacrado — por higiene, cosméticos e itens de uso pessoal abertos podem não ser aceitos para revenda, sem prejuízo dos seus direitos em caso de defeito.</p>
+  <h2 class="h5 mt-4">Produto com defeito ou diferente do pedido</h2>
+  <p>Se o produto chegar com defeito, danificado ou diferente do combinado, avise a loja o quanto antes pelo WhatsApp.
+  Vale a garantia legal do CDC: <strong>30 dias</strong> para produtos não duráveis e <strong>90 dias</strong> para duráveis,
+  contados do recebimento. A loja troca, conserta ou reembolsa conforme o caso e a lei.</p>
+  <h2 class="h5 mt-4">Troca por outro item</h2>
+  <p>Troca por outro produto, fragrância ou tamanho depende de o item estar sem uso/lacrado e de haver estoque.
+  Diferença de preço, se houver, é acertada na conversa. Confirme antes pelo WhatsApp.</p>
+  <h2 class="h5 mt-4">Como o reembolso é feito</h2>
+  <p>O reembolso é feito pelo mesmo meio de pagamento usado na compra (por exemplo, Pix para a conta de origem),
+  após a loja receber e conferir o produto devolvido, dentro do prazo combinado na conversa e respeitando os prazos legais.</p>
+  {% endif %}
+</section>
+{% endblock %}

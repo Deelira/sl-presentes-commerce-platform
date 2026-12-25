@@ -446,6 +446,22 @@ def request_order_cancellation(order_id):
 
 
 # 🔥 API de busca em tempo real (Live Search)
+
+@shop_bp.route("/privacidade")
+def privacidade():
+    return render_template("shop/legal.html", pagina="privacidade")
+
+
+@shop_bp.route("/termos")
+def termos():
+    return render_template("shop/legal.html", pagina="termos")
+
+
+@shop_bp.route("/trocas-e-reembolsos")
+def trocas():
+    return render_template("shop/legal.html", pagina="trocas")
+
+
 @shop_bp.route("/api/search")
 def api_search():
     release_expired_reservations()

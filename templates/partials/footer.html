@@ -10,11 +10,14 @@
         <ul class="list-unstyled">
           <li><a href="{{ url_for('shop.products') }}">Todos os produtos</a></li>
           <li><a href="{{ url_for('cart.view') }}">Carrinho</a></li>
+          <li><a href="{{ url_for('shop.privacidade') }}">Privacidade</a></li>
+          <li><a href="{{ url_for('shop.termos') }}">Termos de Uso</a></li>
+          <li><a href="{{ url_for('shop.trocas') }}">Trocas e Reembolsos</a></li>
         </ul>
       </div>
       <div class="col-md-4">
         <h6 class="text-white">Suporte</h6>
-        <p>Contato: slpresentes@gmail.com</p>
+        <p>WhatsApp da loja: <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">(83) 99114-8158</a><br>Contato: slpresentes@gmail.com</p>
       </div>
     </div>
     <hr>
