@@ -224,7 +224,12 @@ def create_app(config_class=Config):
     from routes.cart import cart_bp
     from routes.account import account_bp
     from routes.admin import admin_bp
+    from routes.central import central_bp
 
+    # Somente leitura (GET/OPTIONS) com Bearer validado no servidor:
+    # CSRF de formulário não se aplica a esse endpoint.
+    csrf.exempt(central_bp)
+    app.register_blueprint(central_bp)
     app.register_blueprint(shop_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(cart_bp, url_prefix="/cart")
